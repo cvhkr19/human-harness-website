@@ -9,13 +9,10 @@ const px = size === 'sm' ? 30 : 38;
 ---
 
 <span class:list={['logo', `logo--${size}`]}>
-  <svg class="logo__mark" width={px} height={px} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-    <g class="sketch rough" stroke-width="3.2">
-      <path d="M19.5 12.5 C17 8 11.5 7 8 10 C4 13.6 4.4 20.4 8.6 23.4 C12 25.8 16.4 24.6 18.6 21.6" />
-      <path d="M20.6 27.4 C23 31.8 28.6 33 32.2 30 C36 26.6 35.6 19.6 31.4 16.6 C28 14.2 23.6 15.4 21.4 18.4" />
-    </g>
-    <circle cx="23.6" cy="11.6" r="3.1" fill="currentColor" />
-    <circle cx="16.4" cy="28.4" r="3.1" fill="currentColor" />
+  <!-- The app icon's "open ring + dot" mark (geometry from the desktop app's icon generator) -->
+  <svg class="logo__mark" width={px} height={px} viewBox="-380 -380 760 760" aria-hidden="true" focusable="false">
+    <path d="M261.71 -124.94 A290 290 0 1 1 124.94 -261.71" fill="none" stroke="currentColor" stroke-width="46" />
+    <circle cx="0" cy="0" r="74" fill="currentColor" />
   </svg>
   {withText && <span class="logo__text">Human Harness</span>}
 </span>
@@ -26,6 +23,10 @@ const px = size === 'sm' ? 30 : 38;
     align-items: center;
     gap: 0.55rem;
     color: var(--ink);
+  }
+
+  .logo__mark {
+    flex: none; /* never squeezed when the name wraps on the smallest phones */
   }
 
   .logo__text {

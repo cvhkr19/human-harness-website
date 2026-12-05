@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <rect width="40" height="40" rx="9" fill="#f5f2ea"/>
-  <g fill="none" stroke="#1d1c1a" stroke-width="3.4" stroke-linecap="round">
-    <path d="M19.5 12.5 C17 8 11.5 7 8 10 C4 13.6 4.4 20.4 8.6 23.4 C12 25.8 16.4 24.6 18.6 21.6"/>
-    <path d="M20.6 27.4 C23 31.8 28.6 33 32.2 30 C36 26.6 35.6 19.6 31.4 16.6 C28 14.2 23.6 15.4 21.4 18.4"/>
+  <style>
+    .tile { fill: #f5f2ea; }
+    .mark { color: #1d1c1a; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #242321; }
+      .mark { color: #f0ede5; }
+    }
+  </style>
+  <rect class="tile" width="40" height="40" rx="9"/>
+  <!-- The app icon's open ring + dot (same geometry as the header logo) -->
+  <g class="mark" transform="translate(20 20) scale(0.05)">
+    <path d="M261.71 -124.94 A290 290 0 1 1 124.94 -261.71" fill="none" stroke="currentColor" stroke-width="46"/>
+    <circle r="74" fill="currentColor"/>
   </g>
-  <circle cx="23.6" cy="11.6" r="3.1" fill="#1d1c1a"/>
-  <circle cx="16.4" cy="28.4" r="3.1" fill="#1d1c1a"/>
 </svg>
