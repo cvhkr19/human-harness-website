@@ -3,11 +3,12 @@ import Bubble from './sketch/Bubble.astro';
 import Note from './sketch/Note.astro';
 import Arrow from './sketch/Arrow.astro';
 import Icon from './sketch/Icon.astro';
+import ThoughtCluster from './ThoughtCluster.astro';
 import { hero, heroThoughts as t } from '../content/landing';
-import { scribble } from '../lib/sketch';
+import { scribbleBall } from '../lib/sketch';
 import { site, isSet } from '../config/site';
 
-const tangle = scribble(50, 50, 40, 16, 11);
+const tangle = scribbleBall(40, 38, 28, 5, 7);
 const checklist = ['Project', 'Research', 'Learning', 'Gym', 'Marketing'];
 const headLines = hero.headline.slice(0, -1);
 const headHighlight = hero.headline[hero.headline.length - 1];
@@ -46,26 +47,29 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
       </ul>
     </div>
 
+    <!-- Movable thoughts: the philosophy cloud and the ideas branching from it -->
+    <ThoughtCluster />
+
     <!-- Chaos around the edges (real text, placed after the main message for screen readers) -->
-    <ul class="hero__scatter hero__scatter--a" aria-label="Thoughts that might sound familiar">
-      <Bubble as="li" seed={3} w={260} h={150} tail="br" class="s s-parallel">{t.parallel}</Bubble>
-      <Bubble as="li" seed={8} w={250} h={140} tail="bl" class="s s-inhead" bumps={12}>{t.inMyHead}</Bubble>
-      <Bubble as="li" seed={21} w={240} h={150} tail="bl" class="s s-forget">
+    <ul class="hero__scatter hero__scatter--a" aria-label="Thoughts that might sound familiar" data-drag-area>
+      <Bubble as="li" shadow data-drag tabindex="0" aria-describedby="thought-help" seed={3} w={260} h={150} tail="br" class="s s-parallel">{t.parallel}</Bubble>
+      <Bubble as="li" shadow data-drag tabindex="0" aria-describedby="thought-help" seed={8} w={250} h={140} tail="bl" class="s s-inhead" bumps={12}>{t.inMyHead}</Bubble>
+      <Bubble as="li" shadow data-drag tabindex="0" aria-describedby="thought-help" seed={21} w={240} h={150} tail="bl" class="s s-forget">
         {t.forget}
       </Bubble>
     </ul>
 
-    <ul class="hero__scatter hero__scatter--b" aria-label="More familiar thoughts">
-      <Bubble as="li" seed={5} w={240} h={140} tail="tr" class="s s-where">{t.whereWasI}</Bubble>
-      <Bubble as="li" seed={13} w={250} h={130} tail="tr" class="s s-switching">{t.switching}</Bubble>
-      <Bubble as="li" seed={34} w={290} h={200} tail="tl" bumps={13} class="s s-boring">{t.boring}</Bubble>
-      <Bubble as="li" seed={55} w={270} h={170} tail="tl" bumps={12} class="s s-growing">{t.growing}</Bubble>
-      <Bubble as="li" seed={89} w={300} h={180} tail="tr" bumps={13} class="s s-capture">{t.capture}</Bubble>
+    <ul class="hero__scatter hero__scatter--b" aria-label="More familiar thoughts" data-drag-area>
+      <Bubble as="li" shadow data-drag tabindex="0" aria-describedby="thought-help" seed={5} w={240} h={140} tail="tr" class="s s-where">{t.whereWasI}</Bubble>
+      <Bubble as="li" shadow data-drag tabindex="0" aria-describedby="thought-help" seed={13} w={250} h={130} tail="tr" class="s s-switching">{t.switching}</Bubble>
+      <Bubble as="li" shadow data-drag tabindex="0" aria-describedby="thought-help" seed={34} w={290} h={200} tail="tl" bumps={13} class="s s-boring">{t.boring}</Bubble>
+      <Bubble as="li" shadow data-drag tabindex="0" aria-describedby="thought-help" seed={55} w={270} h={170} tail="tl" bumps={12} class="s s-growing">{t.growing}</Bubble>
+      <Bubble as="li" shadow data-drag tabindex="0" aria-describedby="thought-help" seed={89} w={300} h={180} tail="tr" bumps={13} class="s s-capture">{t.capture}</Bubble>
     </ul>
 
     <!-- Purely decorative sketches -->
     <div class="hero__doodles" aria-hidden="true">
-      <Note seed={4} class="d d-checklist">
+      <Note seed={4} class="d d-checklist" data-drag>
         <ul class="checklist hand">
           {checklist.map((item, i) => (
             <li>
@@ -80,7 +84,7 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
         </ul>
       </Note>
 
-      <Note seed={9} tape={false} class="d d-done">
+      <Note seed={9} tape={false} class="d d-done" data-drag>
         <ul class="checklist hand">
           <li><Icon name="check" size={16} />Context switching</li>
           <li><Icon name="check" size={16} />Tracking progress</li>
@@ -89,8 +93,8 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
         </ul>
       </Note>
 
-      <svg class="d d-tangle" viewBox="0 0 100 100">
-        <path class="sketch" stroke-width="1.4" d={tangle} />
+      <svg class="d d-tangle" viewBox="0 0 100 100" data-drag>
+        <path class="sketch" stroke-width="1.15" d={tangle} />
       </svg>
 
       <Icon name="bulb" size={46} class="d d-bulb" />
@@ -114,6 +118,12 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
     </div>
   </div>
 </section>
+
+<script>
+  import { initDraggables } from '../scripts/drag-thoughts';
+  const stage = document.querySelector<HTMLElement>('.hero__stage');
+  if (stage) initDraggables(stage);
+</script>
 
 <style>
   .hero {
@@ -214,11 +224,11 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
   }
 
   .hero__scatter--a {
-    margin-bottom: 1.5rem;
+    margin-top: 3rem;
   }
 
   .hero__scatter--b {
-    margin-top: 3rem;
+    margin-top: 1.6rem;
   }
 
   .hero__scatter :global(.s) {
@@ -226,16 +236,15 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
     font-size: 1.3rem;
   }
 
-  .hero__scatter :global(.s:nth-child(odd)) { transform: rotate(-3deg); }
-  .hero__scatter :global(.s:nth-child(even)) { transform: rotate(2.5deg) translateY(0.6rem); }
+  .hero__scatter :global(.s) {
+    transform: translate(var(--dx, 0px), calc(var(--dy, 0px) + var(--ty, 0px))) rotate(var(--rot, 0deg));
+  }
+  .hero__scatter :global(.s:nth-child(odd)) { --rot: -3deg; }
+  .hero__scatter :global(.s:nth-child(even)) { --rot: 2.5deg; --ty: 0.6rem; }
 
   .hero__stage {
     display: flex;
     flex-direction: column;
-  }
-
-  .hero__scatter--a {
-    order: -1;
   }
 
   /* Hide the busier thoughts on small screens */
@@ -287,6 +296,12 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
 
     .hero__center {
       padding-top: 168px;
+      /* its empty top padding sits over the task list and top thoughts: let clicks through */
+      pointer-events: none;
+    }
+
+    .hero__center > * {
+      pointer-events: auto;
     }
 
     .hero__scatter,
@@ -301,7 +316,13 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
     .hero__scatter :global(.s),
     .hero__doodles :global(.d) {
       position: absolute;
-      transform: rotate(var(--rot, 0deg));
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg));
+    }
+
+    /* The layers ignore the pointer; movable pieces inside them don't */
+    .hero__scatter :global([data-drag]),
+    .hero__doodles :global([data-drag]) {
+      pointer-events: auto;
     }
 
     .hero__scatter :global(.s) {
@@ -309,11 +330,15 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
       font-size: 1.42rem;
     }
 
-    /* left edge */
-    .hero__scatter :global(.s-parallel)  { top: 8px;   left: 1.5%; width: 240px; --rot: -4deg; }
-    .hero__scatter :global(.s-where)     { top: 225px; left: 3%;   width: 225px; --rot: 3deg; }
-    .hero__scatter :global(.s-switching) { top: 400px; left: 0.5%; width: 235px; --rot: -2deg; }
-    .hero__scatter :global(.s-capture)   { top: 585px; left: 2%;   width: 280px; --rot: -3deg; font-size: 1.36rem; }
+    /* left edge belongs to the movable thought cluster on wide screens */
+    .hero__scatter :global(.s-parallel),
+    .hero__scatter :global(.s-where),
+    .hero__scatter :global(.s-switching),
+    .hero__scatter :global(.s-capture),
+    .hero__doodles :global(.d-arrow--1),
+    .hero__doodles :global(.d-arrow--3) {
+      display: none;
+    }
 
     /* top centre */
     .hero__scatter :global(.s-inhead) {
@@ -331,14 +356,14 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
     .hero__scatter :global(.s-growing) { top: 455px; right: 4.5%; width: 245px; --rot: 2deg; display: grid; font-size: 1.32rem; }
 
     /* doodles */
-    .hero__doodles :global(.d-checklist) { top: 14px; left: calc(50% - 335px); width: 150px; --rot: -6deg; padding: 1.1rem 1rem 0.9rem; }
+    .hero__doodles :global(.d-checklist) { top: 0; left: calc(50% - 318px); width: 128px; --rot: -6deg; padding: 1.1rem 1rem 0.9rem; }
     .hero__doodles :global(.d-done)      { top: 665px; right: 5%; width: 215px; --rot: 3deg; padding: 1rem 1.1rem; }
-    .hero__doodles :global(.d-tangle)    { top: 8px; left: calc(50% - 110px); width: 62px; height: 62px; color: var(--charcoal); }
+    .hero__doodles :global(.d-tangle)    { top: 2px; left: calc(50% - 132px); width: 84px; height: 84px; color: var(--charcoal); }
     .hero__doodles :global(.d-bulb)      { top: 150px; right: 2.5%; color: var(--charcoal); --rot: 12deg; }
     .hero__doodles :global(.d-papers)    { top: 630px; right: 1.5%; width: 54px; height: 58px; color: var(--charcoal); --rot: 8deg; }
     .hero__doodles :global(.d-ticks)     { width: 34px; height: 34px; color: var(--graphite); }
-    .hero__doodles :global(.d-ticks--l)  { top: 300px; left: calc(50% - 360px); }
-    .hero__doodles :global(.d-ticks--r)  { top: 300px; right: calc(50% - 360px); }
+    .hero__doodles :global(.d-ticks--l)  { top: 300px; left: calc(50% - 300px); }
+    .hero__doodles :global(.d-ticks--r)  { top: 300px; right: calc(50% - 300px); }
 
     .hero__doodles :global(.d-arrow)     { width: 90px; height: 90px; }
     .hero__doodles :global(.d-arrow--1)  { top: 120px; left: calc(1.5% + 175px); width: 80px; height: 80px; }
@@ -353,7 +378,6 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
 
   /* Very wide screens: give the centre room to breathe */
   @media (min-width: 1380px) {
-    .hero__scatter :global(.s-parallel) { left: 3%; }
     .hero__scatter :global(.s-forget) { right: 4%; }
   }
 

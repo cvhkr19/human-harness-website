@@ -1,0 +1,288 @@
+---
+/**
+ * The philosophy cloud and the thoughts branching from it.
+ * Dragging is handled for the whole hero by src/scripts/drag-thoughts.ts
+ * (elements marked with data-drag).
+ */
+import Bubble from './sketch/Bubble.astro';
+import Arrow from './sketch/Arrow.astro';
+import { philosophy as p } from '../content/landing';
+
+const lines = (text: string) => text.split('\n');
+const supporting = [
+  { cls: 't-a', seed: 144, w: 240, h: 130, tail: 'tl' as const, bumps: 10 },
+  { cls: 't-b', seed: 233, w: 270, h: 140, tail: 'tl' as const, bumps: 11 },
+  { cls: 't-c', seed: 377, w: 250, h: 160, tail: 'tr' as const, bumps: 11 },
+];
+---
+
+<div class="cluster">
+  <p class="cluster__hint hand" aria-hidden="true">
+    <span class="cluster__hint-pointer">{lines(p.hint.pointer).map((line, i) => (<>{i > 0 && <>{' '}<br /></>}{line}</>))}</span>
+    <span class="cluster__hint-touch">{lines(p.hint.touch).map((line, i) => (<>{i > 0 && <>{' '}<br /></>}{line}</>))}</span>
+    <Arrow class="cluster__hint-arrow" d="M70 8 C52 12 36 26 24 50" head={[24, 50, 112]} dashed />
+  </p>
+
+  <ul class="cluster__field" aria-label={p.listLabel} data-drag-area>
+    <Bubble
+      as="li"
+      seed={610}
+      w={380}
+      h={210}
+      bumps={13}
+      tail="none"
+      shadow
+      class="t t-main"
+      tabindex="0"
+      aria-describedby="thought-help"
+      data-drag
+    >
+      <svg slot="decor" class="t-main__ticks" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <g class="sketch"><path d="M6 30 L16 24" /><path d="M14 10 L20 20" /><path d="M30 4 L30 16" /></g>
+      </svg>
+      <span class="t-main__text">
+        {lines(p.main).map((line, i) => (<>{i > 0 && <br />}{line}</>))}
+      </span>
+    </Bubble>
+
+    {supporting.map((s, i) => (
+      <Bubble
+        as="li"
+        seed={s.seed}
+        w={s.w}
+        h={s.h}
+        bumps={s.bumps}
+        tail={s.tail}
+        shadow
+        class={`t t-sup ${s.cls}`}
+        tabindex="0"
+        aria-describedby="thought-help"
+        data-drag
+      >
+        {lines(p.supporting[i]).map((line, j) => (<>{j > 0 && <br />}{line}</>))}
+      </Bubble>
+    ))}
+  </ul>
+
+  <button type="button" class="cluster__reset hand" data-drag-reset hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+      <path class="sketch" d="M5 12 C5 7 9 4 13 4.5 C17.5 5 20 8.6 19.6 12.6 C19.2 16.8 15.6 19.8 11.6 19.4" />
+      <path class="sketch" d="M2.5 9 L5 12.4 L8.4 9.6" />
+    </svg>
+    {p.reset}
+  </button>
+
+  <p id="thought-help" class="visually-hidden">{p.instructions}</p>
+</div>
+
+
+<style>
+  /* ───────── Compact (phones & tablets): a cluster at the top of the hero ───────── */
+
+  .cluster {
+    order: -1;
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto 1.2rem;
+    container-type: inline-size;
+  }
+
+  .cluster__hint {
+    margin: 0 0 0.3rem;
+    text-align: center;
+    font-size: 1.25rem;
+    transform: rotate(-1.5deg);
+  }
+
+  .cluster__hint-touch {
+    display: none;
+  }
+
+  /* One line on small screens; the line break only applies on wide screens */
+  .cluster__hint br {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .cluster__hint-pointer {
+      display: none;
+    }
+    .cluster__hint-touch {
+      display: inline;
+    }
+  }
+
+  .cluster__hint :global(.cluster__hint-arrow) {
+    display: none;
+  }
+
+  .cluster__field {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    align-items: center;
+    margin: 0;
+    padding: 0.4rem 0 0;
+    list-style: none;
+  }
+
+  /* Every movable cloud (shared drag styles live in global.css) */
+  .cluster :global(.t) {
+    position: relative;
+    z-index: 1;
+    /* --dx/--dy come from the drag script; --rot gives each cloud its tilt */
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg));
+  }
+
+  /* The anchor: biggest, on top, always with a paper shadow */
+  .cluster :global(.t-main) {
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 2;
+    padding: 1.05em 0.8em 1.15em;
+    font-size: clamp(1.3rem, 7.6cqi, 2.35rem);
+    font-weight: 600;
+    line-height: 1.05;
+    --rot: -2deg;
+    --shadow-o: 1;
+  }
+
+  .t-main__ticks {
+    position: absolute;
+    left: -6px;
+    top: -10px;
+    width: 34px;
+    height: 34px;
+    color: var(--charcoal);
+    overflow: visible;
+  }
+
+  .cluster :global(.t-sup) {
+    padding: 1.15em 1.05em 1.2em;
+    font-size: clamp(1.02rem, 4.9cqi, 1.38rem);
+    line-height: 1.1;
+  }
+
+  .cluster :global(.t-a) {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 18% 0 0 -9%;
+    --rot: 3deg;
+  }
+
+  .cluster :global(.t-b) {
+    grid-column: 1;
+    grid-row: 2;
+    margin: -4% 0 0 6%;
+    --rot: -1.5deg;
+  }
+
+  .cluster :global(.t-c) {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 12% 0 0 -6%;
+    --rot: 2.5deg;
+  }
+
+  .cluster__reset {
+    position: relative;
+    z-index: 1000; /* stays reachable even if a cloud is dragged over it */
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.8rem auto 0;
+    padding: 0.25rem 0.7rem;
+    font-size: 1.2rem;
+    color: var(--charcoal);
+    background: var(--paper-light);
+    border: 1.5px dashed var(--pencil);
+    border-radius: var(--sketch-radius-alt);
+    cursor: pointer;
+  }
+
+  .cluster__reset[hidden] {
+    display: none;
+  }
+
+  .cluster__reset:hover {
+    border-color: var(--ink);
+  }
+
+  /* ───────── Wide screens: the cluster takes the left edge of the hero ───────── */
+
+  @media (min-width: 1260px) {
+    .cluster {
+      position: absolute;
+      container-type: normal; /* no containment: lets dragged clouds stack above the rest of the hero */
+      top: 0;
+      left: 10px;
+      width: calc(50% - 340px);
+      max-width: none;
+      height: 790px;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .cluster__hint {
+      position: absolute;
+      top: 4px;
+      left: 34%;
+      width: 66%;
+      margin: 0;
+      text-align: left;
+      font-size: 1.5rem;
+      line-height: 1.05;
+      transform: rotate(-5deg);
+    }
+
+    .cluster__hint br {
+      display: inline;
+    }
+
+    .cluster__hint :global(.cluster__hint-arrow) {
+      display: block;
+      position: absolute;
+      left: -46px;
+      top: 18px;
+      width: 52px;
+      height: 52px;
+    }
+
+    .cluster__field {
+      display: block;
+      position: absolute;
+      inset: 0;
+      padding: 0;
+    }
+
+    .cluster :global(.t) {
+      position: absolute;
+      margin: 0;
+      pointer-events: auto;
+    }
+
+    .cluster :global(.t-main) {
+      top: 84px;
+      left: 0;
+      width: 100%;
+      padding: 1.25em 0.9em 1.35em;
+      font-size: clamp(2.1rem, calc(5vw - 29px), 2.7rem);
+    }
+
+    .cluster :global(.t-sup) {
+      font-size: clamp(1.3rem, 1.64vw, 1.48rem);
+    }
+
+    .cluster :global(.t-a) { top: 290px; left: 9%;  width: 62%; }
+    .cluster :global(.t-b) { top: 392px; left: 31%; width: 69%; }
+    .cluster :global(.t-c) { top: 575px; left: 1%;  width: 66%; }
+
+    .cluster__reset {
+      position: absolute;
+      top: 742px;
+      left: 6%;
+      margin: 0;
+      pointer-events: auto;
+    }
+  }
+</style>

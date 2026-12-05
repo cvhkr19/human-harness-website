@@ -30,6 +30,27 @@ export const heroThoughts = {
   growing: 'My notes keep growing, but I rarely go back to them…',
 };
 
+/**
+ * The draggable thought cluster in the hero.
+ * `main` is the philosophy; `supporting` are smaller thoughts branching from it.
+ * Use '\n' to suggest a line break inside a cloud.
+ */
+export const philosophy = {
+  main: 'Don’t outsource\nyour thinking.',
+  supporting: [
+    'Let unfinished\nideas grow.',
+    'Connect thoughts.\nBuild understanding.',
+    'Capture now.\nOrganize when\nyou’re ready.',
+  ],
+  hint: {
+    pointer: 'Drag and arrange\nyour thoughts',
+    touch: 'Hold and drag to\nmove these thoughts',
+  },
+  reset: 'Put them back',
+  listLabel: 'Thoughts you can move around',
+  instructions: 'Movable thought. Use the arrow keys to move it; hold Shift to move further.',
+};
+
 export const problem = {
   eyebrow: 'Sound familiar?',
   title: 'Most of the effort goes into remembering where you were.',

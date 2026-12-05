@@ -61,16 +61,42 @@ export function wobblyRect(w: number, h: number, seed = 1, wobble = 2.2, inset =
   ].join(' ');
 }
 
-/** A tangled pencil scribble — the "too much in my head" ball. */
-export function scribble(cx: number, cy: number, r: number, loops = 14, seed = 1): string {
+/**
+ * A tangled "ball of thoughts": one continuous pencil line looping around a slowly
+ * wandering centre, smoothed with Catmull-Rom curves, with a loose thread trailing out.
+ */
+export function scribbleBall(cx: number, cy: number, r: number, loops = 8, seed = 1): string {
   const rand = rng(seed);
-  const p = () => {
-    const a = rand() * Math.PI * 2;
-    const d = r * (0.35 + rand() * 0.65);
-    return `${r1(cx + Math.cos(a) * d)} ${r1(cy + Math.sin(a) * d)}`;
-  };
-  let d = `M${p()}`;
-  for (let i = 0; i < loops; i++) d += ` C${p()} ${p()} ${p()}`;
+  const pts: [number, number][] = [];
+  const steps = loops * 9;
+  let a = rand() * Math.PI * 2;
+  let ox = 0;
+  let oy = 0;
+  const drift = r * 0.22;
+  for (let i = 0; i < steps; i++) {
+    ox = Math.max(-drift, Math.min(drift, ox + (rand() - 0.5) * r * 0.22));
+    oy = Math.max(-drift, Math.min(drift, oy + (rand() - 0.5) * r * 0.22));
+    const rr = r * (0.55 + rand() * 0.42);
+    pts.push([cx + ox + Math.cos(a) * rr, cy + oy + Math.sin(a) * rr * (0.82 + rand() * 0.18)]);
+    a += 0.6 + rand() * 0.28;
+  }
+  // loose thread leaving the ball
+  const [lx, ly] = pts[pts.length - 1];
+  pts.push([lx + r * 0.45, ly + r * 0.35], [cx + r * 1.15, cy + r * 0.85], [cx + r * 1.45, cy + r * 1.25]);
+
+  const f = (n: number) => r1(n);
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] ?? p2;
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(p2[0])} ${f(p2[1])}`;
+  }
   return d;
 }
 

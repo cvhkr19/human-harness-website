@@ -1,8 +1,9 @@
 ---
 /** A paper scrap / sticky note with a wobbly outline and optional tape. */
+import type { HTMLAttributes } from 'astro/types';
 import { wobblyRect } from '../../lib/sketch';
 
-interface Props {
+interface Props extends Omit<HTMLAttributes<'div'>, 'class' | 'style'> {
   seed?: number;
   tape?: boolean;
   shade?: boolean;
@@ -11,11 +12,11 @@ interface Props {
   as?: 'div' | 'li' | 'article' | 'figure';
 }
 
-const { seed = 1, tape = true, shade = true, class: className = '', style, as: Tag = 'div' } = Astro.props;
+const { seed = 1, tape = true, shade = true, class: className = '', style, as: Tag = 'div', ...rest } = Astro.props;
 const d = wobblyRect(200, 200, seed, 2.4, 4);
 ---
 
-<Tag class:list={['note', { 'note--shade': shade }, className]} style={style}>
+<Tag class:list={['note', { 'note--shade': shade }, className]} style={style} {...rest}>
   <svg class="note__shape" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path class="note__fill" d={d} />
     <path class="note__line rough" d={d} />

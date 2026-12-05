@@ -2,27 +2,44 @@
 /**
  * Hand-drawn thought cloud. The outline is generated (seeded) at build time;
  * the text inside stays real, selectable HTML.
+ *
+ * Extra attributes (tabindex, aria-*, data-*) are passed through to the root element.
  */
+import type { HTMLAttributes } from 'astro/types';
 import { cloudPath } from '../../lib/sketch';
 
-interface Props {
+interface Props extends Omit<HTMLAttributes<'div'>, 'class' | 'style'> {
   seed?: number;
   /** Aspect of the generated outline (viewBox units). Roughly match the rendered box. */
   w?: number;
   h?: number;
   bumps?: number;
   tail?: 'bl' | 'br' | 'tl' | 'tr' | 'none';
+  /** Draw a soft offset "paper shadow" behind the cloud (shown when --shadow-o > 0). */
+  shadow?: boolean;
   class?: string;
   style?: string;
   as?: 'div' | 'li' | 'figure';
 }
 
-const { seed = 1, w = 300, h = 170, bumps = 11, tail = 'bl', class: className = '', style, as: Tag = 'div' } = Astro.props;
+const {
+  seed = 1,
+  w = 300,
+  h = 170,
+  bumps = 11,
+  tail = 'bl',
+  shadow = false,
+  class: className = '',
+  style,
+  as: Tag = 'div',
+  ...rest
+} = Astro.props;
 const d = cloudPath(w, h, seed, bumps);
 ---
 
-<Tag class:list={['bubble', `bubble--tail-${tail}`, className]} style={style}>
+<Tag class:list={['bubble', `bubble--tail-${tail}`, className]} style={style} {...rest}>
   <svg class="bubble__shape" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    {shadow && <path class="bubble__shadow" d={d} />}
     <path class="bubble__fill" d={d} />
     <path class="bubble__line rough" d={d} />
     <path class="bubble__line bubble__line--ghost" d={d} transform="translate(2 -1.5) rotate(0.6 150 85)" />
@@ -33,6 +50,7 @@ const d = cloudPath(w, h, seed, bumps);
       <circle class="sketch" cx="10" cy="22" r="3.6" />
     </svg>
   )}
+  <slot name="decor" />
   <div class="bubble__text"><slot /></div>
 </Tag>
 
@@ -59,6 +77,14 @@ const d = cloudPath(w, h, seed, bumps);
     height: 100%;
     overflow: visible;
     pointer-events: none;
+  }
+
+  .bubble__shadow {
+    fill: var(--smudge);
+    stroke: none;
+    opacity: var(--shadow-o, 0);
+    transform: translate(var(--shadow-x, 6px), var(--shadow-y, 9px));
+    transition: transform 0.18s ease, opacity 0.18s ease;
   }
 
   .bubble__fill {

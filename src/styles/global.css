@@ -292,3 +292,45 @@ a:hover {
 .rough {
   filter: url(#rough);
 }
+
+/* ───────── Movable hero elements (see src/scripts/drag-thoughts.ts) ───────── */
+
+[data-drag] {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: scale 0.18s ease, filter 0.18s ease;
+}
+
+/* Clouds show their paper shadow on hover / focus (the main cloud always has one) */
+:where(.bubble[data-drag]:hover, .bubble[data-drag]:focus-visible) {
+  --shadow-o: 0.6;
+}
+
+[data-drag]:focus-visible {
+  outline-offset: -6px;
+  border-radius: 45%;
+}
+
+[data-drag].is-dragging {
+  cursor: grabbing;
+  scale: 1.035;
+  --shadow-o: 1;
+  --shadow-x: 10px;
+  --shadow-y: 15px;
+}
+
+/* Notes and doodles have no cloud shadow: lift them with a soft pencil shadow instead */
+[data-drag].is-dragging:not(.bubble) {
+  filter: drop-shadow(6px 10px 0 rgba(40, 36, 30, 0.13));
+}
+
+/* While dragging: grabbing cursor everywhere and no accidental text selection */
+html.is-dragging-thought,
+html.is-dragging-thought * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
