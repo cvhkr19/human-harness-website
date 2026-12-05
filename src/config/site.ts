@@ -1,0 +1,82 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  Human Harness website — configurable values
+ * ─────────────────────────────────────────────────────────────
+ *  Everything you're likely to change lives here: links, download
+ *  URLs, the feedback form and contact details.
+ *
+ *  Leave a URL as an empty string ('') while it isn't ready.
+ *  The page detects empty values and shows an honest
+ *  "not available yet" state instead of a broken link.
+ */
+
+export type PlatformId = 'windows' | 'macos' | 'linux';
+
+export interface PlatformDownload {
+  id: PlatformId;
+  label: string;
+  /** Optional hint shown under the platform name, e.g. "Installer (.exe)". Leave '' until the real format is known. */
+  format: string;
+  /**
+   * Direct download URL. Later this will be a GitHub Release asset, e.g.
+   * https://github.com/<owner>/<repo>/releases/download/v0.1.0/HumanHarness-Setup-0.1.0.exe
+   * or the "always latest" form:
+   * https://github.com/<owner>/<repo>/releases/latest/download/<asset-file-name>
+   */
+  url: string;
+}
+
+export const site = {
+  name: 'Human Harness',
+  title: "Human Harness — Think freely. Don't lose your train of thought.",
+  description:
+    'Human Harness is an external working memory for a multitasking mind. Capture thoughts, move between different lines of work, and pick up where you left off.',
+
+  /** Contact placeholder — e.g. 'hello@example.com'. Leave '' until ready. */
+  contactEmail: '',
+
+  /** Public GitHub repository URL for the app — e.g. 'https://github.com/<owner>/<repo>'. */
+  githubUrl: '',
+
+  downloads: {
+    /** Current version label shown next to the buttons, e.g. 'v0.1.0'. Leave '' until released. */
+    version: '',
+    /** GitHub Releases page, e.g. 'https://github.com/<owner>/<repo>/releases'. */
+    releasesPageUrl: '',
+    platforms: [
+      { id: 'windows', label: 'Windows', format: '', url: '' },
+      { id: 'macos', label: 'macOS', format: '', url: '' },
+      { id: 'linux', label: 'Linux', format: '', url: '' },
+    ] satisfies PlatformDownload[],
+  },
+
+  feedback: {
+    /**
+     * Public link to the feedback form (opens in a new tab),
+     * e.g. 'https://tally.so/r/<form-id>'.
+     */
+    formUrl: '',
+    /**
+     * Embeddable form URL. For Tally use the embed form of the link, e.g.
+     * 'https://tally.so/embed/<form-id>?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1'
+     * When empty, a placeholder is shown in its place.
+     */
+    embedUrl: '',
+    /** Height of the embedded form in px. */
+    embedHeight: 520,
+  },
+
+  /**
+   * Reserved for later: total installer downloads from GitHub Releases.
+   * Not implemented yet — see README → "Adding download statistics".
+   */
+  downloadStats: {
+    enabled: false,
+    owner: '',
+    repo: '',
+  },
+} as const;
+
+/** True when a configurable URL / value has been filled in. */
+export const isSet = (value: string | undefined | null): value is string =>
+  typeof value === 'string' && value.trim().length > 0;

@@ -1,0 +1,210 @@
+---
+import Icon from './sketch/Icon.astro';
+import { site, isSet } from '../config/site';
+import { download } from '../content/landing';
+import { wobblyRect } from '../lib/sketch';
+
+const { platforms, releasesPageUrl, version } = site.downloads;
+const anyMissing = platforms.some((p) => !isSet(p.url));
+---
+
+<section class="section download" id="download" aria-labelledby="download-title">
+  <div class="wrap">
+    <div class="section-head section-head--center">
+      <p class="eyebrow">{download.eyebrow}</p>
+      <h2 class="section-title" id="download-title">{download.title}</h2>
+      <p class="section-lead">
+        {download.lead}
+        {isSet(version) && <span class="download__version"> Latest: {version}</span>}
+      </p>
+    </div>
+
+    <ul class="platforms">
+      {platforms.map((p, i) => {
+        const d = wobblyRect(240, 220, 100 + i, 2.6, 4);
+        const body = (
+          <>
+            <svg class="platform__frame" viewBox="0 0 240 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path class="platform__fill" d={d} />
+              <path class="platform__line rough" d={d} />
+            </svg>
+            <span class="platform__icon"><Icon name={p.id} size={52} /></span>
+            <span class="platform__name">{p.label}</span>
+            {isSet(p.format) && <span class="platform__format">{p.format}</span>}
+            <span class="platform__action">
+              {isSet(p.url) ? (
+                <>
+                  <Icon name="download" size={20} rough={false} /> Download
+                </>
+              ) : (
+                download.unavailable
+              )}
+            </span>
+          </>
+        );
+        return (
+          <li class="platforms__item">
+            {isSet(p.url) ? (
+              <a class="platform" href={p.url} rel="noopener">
+                {body}
+              </a>
+            ) : (
+              <div class="platform platform--unavailable">
+                {body}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+
+    {anyMissing && <p class="download__note hand">{download.unavailableNote}</p>}
+
+    {
+      isSet(releasesPageUrl) && (
+        <p class="download__releases">
+          <a href={releasesPageUrl} rel="noopener">
+            {download.allReleases}
+          </a>
+        </p>
+      )
+    }
+
+    {/*
+      ── Download statistics slot (not implemented yet) ──
+      When ready, add <DownloadStats /> here, gated on `site.downloadStats.enabled`.
+      See README → "Adding download statistics".
+    */}
+  </div>
+</section>
+
+<style>
+  .download {
+    border-top: 1.5px dashed var(--smudge);
+  }
+
+  .download__version {
+    font-family: var(--font-hand);
+    font-size: 1.3rem;
+    color: var(--ink);
+  }
+
+  .platforms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 15rem));
+    justify-content: center;
+    gap: clamp(1.2rem, 3vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .platforms__item:nth-child(1) { transform: rotate(-1.5deg); }
+  .platforms__item:nth-child(2) { transform: rotate(1deg) translateY(0.6rem); }
+  .platforms__item:nth-child(3) { transform: rotate(-0.6deg); }
+
+  .platform {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 2rem 1.2rem 1.6rem;
+    text-align: center;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 0.15s ease;
+  }
+
+  a.platform:hover {
+    transform: translateY(-3px) rotate(-0.6deg);
+  }
+
+  .platform__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .platform__fill {
+    fill: var(--paper-light);
+  }
+
+  .platform__line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .platform > *:not(svg) {
+    position: relative;
+  }
+
+  .platform__icon {
+    margin-bottom: 0.4rem;
+  }
+
+  .platform__name {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    line-height: 1.1;
+  }
+
+  .platform__format {
+    font-size: 0.92rem;
+    color: var(--graphite);
+  }
+
+  .platform__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    padding: 0.4rem 1.1rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--sketch-radius);
+    background: var(--ink);
+    color: var(--paper-light);
+  }
+
+  .platform--unavailable {
+    color: var(--graphite);
+  }
+
+  .platform--unavailable .platform__line {
+    stroke: var(--pencil);
+    stroke-dasharray: 6 6;
+  }
+
+  .platform--unavailable .platform__action {
+    background: transparent;
+    color: var(--graphite);
+    border: 1.5px dashed var(--pencil);
+  }
+
+  .download__note {
+    max-width: 30rem;
+    margin: 2.6rem auto 0;
+    text-align: center;
+    font-size: 1.45rem;
+  }
+
+  .download__releases {
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  @media (max-width: 760px) {
+    .platforms {
+      grid-template-columns: minmax(0, 18rem);
+    }
+    .platforms__item:nth-child(n) {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,100 @@
+---
+/**
+ * Hand-drawn thought cloud. The outline is generated (seeded) at build time;
+ * the text inside stays real, selectable HTML.
+ */
+import { cloudPath } from '../../lib/sketch';
+
+interface Props {
+  seed?: number;
+  /** Aspect of the generated outline (viewBox units). Roughly match the rendered box. */
+  w?: number;
+  h?: number;
+  bumps?: number;
+  tail?: 'bl' | 'br' | 'tl' | 'tr' | 'none';
+  class?: string;
+  style?: string;
+  as?: 'div' | 'li' | 'figure';
+}
+
+const { seed = 1, w = 300, h = 170, bumps = 11, tail = 'bl', class: className = '', style, as: Tag = 'div' } = Astro.props;
+const d = cloudPath(w, h, seed, bumps);
+---
+
+<Tag class:list={['bubble', `bubble--tail-${tail}`, className]} style={style}>
+  <svg class="bubble__shape" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="bubble__fill" d={d} />
+    <path class="bubble__line rough" d={d} />
+    <path class="bubble__line bubble__line--ghost" d={d} transform="translate(2 -1.5) rotate(0.6 150 85)" />
+  </svg>
+  {tail !== 'none' && (
+    <svg class="bubble__tail" viewBox="0 0 40 30" aria-hidden="true" focusable="false">
+      <circle class="sketch rough" cx="24" cy="8" r="6" />
+      <circle class="sketch" cx="10" cy="22" r="3.6" />
+    </svg>
+  )}
+  <div class="bubble__text"><slot /></div>
+</Tag>
+
+<style>
+  .bubble {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 1.6em 1.9em 1.7em;
+    font-family: var(--font-hand);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.12;
+    color: var(--ink);
+    text-align: center;
+    list-style: none;
+    margin: 0;
+  }
+
+  .bubble__shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .bubble__fill {
+    fill: var(--paper-light);
+    stroke: none;
+  }
+
+  .bubble__line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bubble__line--ghost {
+    stroke: var(--pencil);
+    stroke-width: 1.1;
+    opacity: 0.7;
+  }
+
+  .bubble__text {
+    position: relative;
+    text-wrap: balance;
+  }
+
+  .bubble__tail {
+    position: absolute;
+    width: 40px;
+    height: 30px;
+    color: var(--ink);
+    overflow: visible;
+  }
+
+  .bubble--tail-bl .bubble__tail { left: 14%; bottom: -24px; }
+  .bubble--tail-br .bubble__tail { right: 14%; bottom: -24px; transform: scaleX(-1); }
+  .bubble--tail-tl .bubble__tail { left: 14%; top: -24px; transform: scaleY(-1); }
+  .bubble--tail-tr .bubble__tail { right: 14%; top: -24px; transform: scale(-1, -1); }
+</style>

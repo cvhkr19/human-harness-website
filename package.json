@@ -1,0 +1,22 @@
+{
+  "name": "human-harness-website",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Marketing website for Human Harness — an external working memory for a multitasking mind.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
+    "@fontsource/patrick-hand": "^5.3.0",
+    "astro": "^7.4.14"
+  }
+}

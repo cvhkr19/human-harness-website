@@ -1,0 +1,386 @@
+---
+import Bubble from './sketch/Bubble.astro';
+import Note from './sketch/Note.astro';
+import Arrow from './sketch/Arrow.astro';
+import Icon from './sketch/Icon.astro';
+import { hero, heroThoughts as t } from '../content/landing';
+import { scribble } from '../lib/sketch';
+import { site, isSet } from '../config/site';
+
+const tangle = scribble(50, 50, 40, 16, 11);
+const checklist = ['Project', 'Research', 'Learning', 'Gym', 'Marketing'];
+const headLines = hero.headline.slice(0, -1);
+const headHighlight = hero.headline[hero.headline.length - 1];
+const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero__stage">
+    <!-- Clarity at the centre -->
+    <div class="hero__center">
+      <h1 id="hero-title" class="hero__title">
+        {headLines.map((line) => <span class="hero__line">{line}</span>)}
+        <span class="hero__line"><span class="marker">{headHighlight}</span></span>
+      </h1>
+      <svg class="hero__squiggle" viewBox="0 0 300 20" aria-hidden="true" focusable="false">
+        <path class="sketch rough" d="M4 12 C40 5 70 16 104 9 C140 3 170 15 206 9 C236 4 262 13 296 7" />
+      </svg>
+
+      <p class="hero__lead">{hero.lead}</p>
+
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href="#download">
+          <Icon name="download" size={22} rough={false} />
+          {downloadsReady ? hero.primaryCta : hero.primaryCtaUnavailable}
+        </a>
+        <a class="btn btn--secondary" href="#feedback">
+          <Icon name="chat" size={22} rough={false} />
+          {hero.secondaryCta}
+        </a>
+      </div>
+
+      <ul class="hero__pillars" aria-label="Principles">
+        <li><Icon name="lock" size={22} />{hero.pillars[0]}</li>
+        <li><Icon name="stack" size={22} />{hero.pillars[1]}</li>
+        <li><Icon name="leaf" size={22} />{hero.pillars[2]}</li>
+      </ul>
+    </div>
+
+    <!-- Chaos around the edges (real text, placed after the main message for screen readers) -->
+    <ul class="hero__scatter hero__scatter--a" aria-label="Thoughts that might sound familiar">
+      <Bubble as="li" seed={3} w={260} h={150} tail="br" class="s s-parallel">{t.parallel}</Bubble>
+      <Bubble as="li" seed={8} w={250} h={140} tail="bl" class="s s-inhead" bumps={12}>{t.inMyHead}</Bubble>
+      <Bubble as="li" seed={21} w={240} h={150} tail="bl" class="s s-forget">
+        {t.forget}
+      </Bubble>
+    </ul>
+
+    <ul class="hero__scatter hero__scatter--b" aria-label="More familiar thoughts">
+      <Bubble as="li" seed={5} w={240} h={140} tail="tr" class="s s-where">{t.whereWasI}</Bubble>
+      <Bubble as="li" seed={13} w={250} h={130} tail="tr" class="s s-switching">{t.switching}</Bubble>
+      <Bubble as="li" seed={34} w={290} h={200} tail="tl" bumps={13} class="s s-boring">{t.boring}</Bubble>
+      <Bubble as="li" seed={55} w={270} h={170} tail="tl" bumps={12} class="s s-growing">{t.growing}</Bubble>
+      <Bubble as="li" seed={89} w={300} h={180} tail="tr" bumps={13} class="s s-capture">{t.capture}</Bubble>
+    </ul>
+
+    <!-- Purely decorative sketches -->
+    <div class="hero__doodles" aria-hidden="true">
+      <Note seed={4} class="d d-checklist">
+        <ul class="checklist hand">
+          {checklist.map((item, i) => (
+            <li>
+              <svg viewBox="0 0 20 20" width="18" height="18">
+                <path class="sketch rough" d="M3 3.5 L16.6 3 L17 16.6 L3.4 17 Z" />
+                {i === 0 && <path class="sketch" d="M5.5 10 L8.6 13.6 L15.6 5" />}
+              </svg>
+              {item}
+            </li>
+          ))}
+          <li class="checklist__more">…</li>
+        </ul>
+      </Note>
+
+      <Note seed={9} tape={false} class="d d-done">
+        <ul class="checklist hand">
+          <li><Icon name="check" size={16} />Context switching</li>
+          <li><Icon name="check" size={16} />Tracking progress</li>
+          <li><Icon name="check" size={16} />Remembering later</li>
+          <li><Icon name="check" size={16} />Finding old notes…</li>
+        </ul>
+      </Note>
+
+      <svg class="d d-tangle" viewBox="0 0 100 100">
+        <path class="sketch" stroke-width="1.4" d={tangle} />
+      </svg>
+
+      <Icon name="bulb" size={46} class="d d-bulb" />
+
+      <svg class="d d-papers" viewBox="0 0 60 64">
+        <g class="sketch rough" stroke-width="1.6">
+          <path d="M14 4 L52 6 L50 54 L12 52 Z" fill="var(--paper-light)" />
+          <path d="M9 9 L47 10 L46 59 L8 57 Z" fill="var(--paper-light)" />
+          <path d="M4 14 L42 14 L42 62 L4 61 Z" fill="var(--paper-light)" />
+          <path d="M10 24 L36 24 M10 31 L34 31 M10 38 L36 38 M10 45 L28 45" />
+        </g>
+      </svg>
+
+      <svg class="d d-ticks d-ticks--l" viewBox="0 0 40 40"><g class="sketch"><path d="M4 12 L18 16" /><path d="M2 22 L18 22" /><path d="M5 32 L18 27" /></g></svg>
+      <svg class="d d-ticks d-ticks--r" viewBox="0 0 40 40"><g class="sketch"><path d="M36 12 L22 16" /><path d="M38 22 L22 22" /><path d="M35 32 L22 27" /></g></svg>
+
+      <Arrow class="d d-arrow d-arrow--1" d="M8 20 C30 8 60 12 88 40" head={[88, 40, 45]} />
+      <Arrow class="d d-arrow d-arrow--2" d="M92 14 C70 18 40 34 16 70" head={[16, 70, 122]} />
+      <Arrow class="d d-arrow d-arrow--3" d="M10 86 C34 84 62 70 86 38" head={[86, 38, -52]} />
+      <Arrow class="d d-arrow d-arrow--4" d="M92 70 C70 76 44 70 14 52" head={[14, 52, 205]} dashed />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+  }
+
+  .hero__stage {
+    position: relative;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* ───────── Centre ───────── */
+
+  .hero__center {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+    margin-inline: auto;
+    padding-top: 1.5rem;
+    text-align: center;
+  }
+
+  .hero__title {
+    font-size: clamp(2.75rem, 1.5rem + 5vw, 4.6rem);
+    line-height: 1.02;
+  }
+
+  .hero__line {
+    display: block;
+  }
+
+  .hero__squiggle {
+    width: min(260px, 60%);
+    height: 18px;
+    margin: 0.35rem auto 0;
+    color: var(--graphite);
+  }
+
+  .hero__lead {
+    margin: 1.4rem auto 0;
+    max-width: 34rem;
+    font-size: clamp(1.08rem, 1rem + 0.4vw, 1.25rem);
+    line-height: 1.55;
+    color: var(--charcoal);
+  }
+
+  .hero__ctas {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 1.25rem;
+    margin-top: 2.1rem;
+  }
+
+
+  .hero__pillars {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 0;
+    margin: 2.2rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.98rem;
+    color: var(--graphite);
+  }
+
+  .hero__pillars li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding-inline: 1rem;
+  }
+
+  .hero__pillars li + li {
+    border-left: 1.5px solid var(--smudge);
+  }
+
+  .hero__pillars :global(.icon) {
+    color: var(--charcoal);
+  }
+
+  /* ───────── Scatter: compact (default, small screens) ───────── */
+
+  .hero__scatter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1.6rem 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero__scatter--a {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero__scatter--b {
+    margin-top: 3rem;
+  }
+
+  .hero__scatter :global(.s) {
+    width: min(15.5rem, 46%);
+    font-size: 1.3rem;
+  }
+
+  .hero__scatter :global(.s:nth-child(odd)) { transform: rotate(-3deg); }
+  .hero__scatter :global(.s:nth-child(even)) { transform: rotate(2.5deg) translateY(0.6rem); }
+
+  .hero__stage {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero__scatter--a {
+    order: -1;
+  }
+
+  /* Hide the busier thoughts on small screens */
+  .hero__scatter :global(.s-inhead),
+  .hero__scatter :global(.s-boring),
+  .hero__scatter :global(.s-growing) {
+    display: none;
+  }
+
+  .hero__doodles {
+    display: none;
+  }
+
+  @media (max-width: 560px) {
+    .hero__scatter :global(.s) {
+      width: min(13rem, 48%);
+      font-size: 1.15rem;
+      padding: 1.3em 1.2em 1.4em;
+    }
+    .hero__scatter :global(.s-forget),
+    .hero__scatter :global(.s-switching) {
+      display: none;
+    }
+    .hero__pillars li {
+      padding-inline: 0.7rem;
+    }
+    .hero__pillars li + li {
+      border-left: 0;
+    }
+  }
+
+  @media (min-width: 760px) and (max-width: 1259px) {
+    .hero__scatter :global(.s-boring),
+    .hero__scatter :global(.s-growing) {
+      display: grid;
+    }
+    .hero__scatter :global(.s) {
+      width: 15rem;
+    }
+  }
+
+  /* ───────── Scatter: wide screens (1260px+) — chaos around the edges ───────── */
+
+  @media (min-width: 1260px) {
+    .hero__stage {
+      display: block;
+      min-height: 820px;
+    }
+
+    .hero__center {
+      padding-top: 168px;
+    }
+
+    .hero__scatter,
+    .hero__doodles {
+      display: block;
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .hero__scatter :global(.s),
+    .hero__doodles :global(.d) {
+      position: absolute;
+      transform: rotate(var(--rot, 0deg));
+    }
+
+    .hero__scatter :global(.s) {
+      display: grid;
+      font-size: 1.42rem;
+    }
+
+    /* left edge */
+    .hero__scatter :global(.s-parallel)  { top: 8px;   left: 1.5%; width: 240px; --rot: -4deg; }
+    .hero__scatter :global(.s-where)     { top: 225px; left: 3%;   width: 225px; --rot: 3deg; }
+    .hero__scatter :global(.s-switching) { top: 400px; left: 0.5%; width: 235px; --rot: -2deg; }
+    .hero__scatter :global(.s-capture)   { top: 585px; left: 2%;   width: 280px; --rot: -3deg; font-size: 1.36rem; }
+
+    /* top centre */
+    .hero__scatter :global(.s-inhead) {
+      display: grid;
+      top: 0;
+      left: calc(50% - 40px);
+      width: 230px;
+      font-size: 1.32rem;
+      --rot: 2deg;
+    }
+
+    /* right edge */
+    .hero__scatter :global(.s-forget)  { top: 18px;  right: 3%;   width: 225px; --rot: 3deg; }
+    .hero__scatter :global(.s-boring)  { top: 225px; right: 1%;   width: 270px; --rot: -3deg; display: grid; font-size: 1.32rem; }
+    .hero__scatter :global(.s-growing) { top: 455px; right: 4.5%; width: 245px; --rot: 2deg; display: grid; font-size: 1.32rem; }
+
+    /* doodles */
+    .hero__doodles :global(.d-checklist) { top: 14px; left: calc(50% - 335px); width: 150px; --rot: -6deg; padding: 1.1rem 1rem 0.9rem; }
+    .hero__doodles :global(.d-done)      { top: 665px; right: 5%; width: 215px; --rot: 3deg; padding: 1rem 1.1rem; }
+    .hero__doodles :global(.d-tangle)    { top: 8px; left: calc(50% - 110px); width: 62px; height: 62px; color: var(--charcoal); }
+    .hero__doodles :global(.d-bulb)      { top: 150px; right: 2.5%; color: var(--charcoal); --rot: 12deg; }
+    .hero__doodles :global(.d-papers)    { top: 630px; right: 1.5%; width: 54px; height: 58px; color: var(--charcoal); --rot: 8deg; }
+    .hero__doodles :global(.d-ticks)     { width: 34px; height: 34px; color: var(--graphite); }
+    .hero__doodles :global(.d-ticks--l)  { top: 300px; left: calc(50% - 360px); }
+    .hero__doodles :global(.d-ticks--r)  { top: 300px; right: calc(50% - 360px); }
+
+    .hero__doodles :global(.d-arrow)     { width: 90px; height: 90px; }
+    .hero__doodles :global(.d-arrow--1)  { top: 120px; left: calc(1.5% + 175px); width: 80px; height: 80px; }
+    .hero__doodles :global(.d-arrow--2)  { top: 130px; right: calc(3% + 150px); width: 80px; height: 80px; }
+    .hero__doodles :global(.d-arrow--3)  { top: 500px; left: calc(2% + 190px); width: 80px; height: 80px; }
+    .hero__doodles :global(.d-arrow--4)  { top: 400px; right: calc(1% + 200px); width: 80px; height: 80px; }
+
+    .checklist {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Very wide screens: give the centre room to breathe */
+  @media (min-width: 1380px) {
+    .hero__scatter :global(.s-parallel) { left: 3%; }
+    .hero__scatter :global(.s-forget) { right: 4%; }
+  }
+
+  /* checklist inside notes */
+  .checklist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.2rem;
+    color: var(--charcoal);
+    text-align: left;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    line-height: 1.35;
+  }
+
+  .checklist svg {
+    flex: none;
+    overflow: visible;
+  }
+
+  .checklist__more {
+    padding-left: 1.6rem;
+    color: var(--pencil);
+  }
+</style>
