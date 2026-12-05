@@ -1,5 +1,6 @@
 ---
 import Logo from './sketch/Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
 ---
 
 <header class="site-header">
@@ -7,14 +8,17 @@ import Logo from './sketch/Logo.astro';
     <a class="site-header__brand" href="#top" aria-label="Human Harness — back to top">
       <Logo />
     </a>
-    <nav aria-label="Main">
-      <ul class="site-nav">
-        <li class="site-nav__opt"><a href="#how-it-works">How it works</a></li>
-        <li class="site-nav__opt"><a href="#principles">Principles</a></li>
-        <li class="site-nav__opt"><a href="#feedback">Feedback</a></li>
-        <li><a class="site-nav__cta" href="#download">Download</a></li>
-      </ul>
-    </nav>
+    <div class="site-header__actions">
+      <nav aria-label="Main">
+        <ul class="site-nav">
+          <li class="site-nav__opt"><a href="#how-it-works">How it works</a></li>
+          <li class="site-nav__opt"><a href="#principles">Principles</a></li>
+          <li class="site-nav__opt"><a href="#feedback">Feedback</a></li>
+          <li><a class="site-nav__cta" href="#download">Download</a></li>
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </div>
   </div>
 </header>
 
@@ -34,6 +38,12 @@ import Logo from './sketch/Logo.astro';
 
   .site-header__brand {
     text-decoration: none;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.8rem, 2vw, 1.5rem);
   }
 
   .site-nav {
@@ -78,6 +88,15 @@ import Logo from './sketch/Logo.astro';
     }
     .site-nav__cta {
       padding-inline: 0.7rem;
+    }
+  }
+
+  /* Smallest phones: the name wraps beside the theme toggle; keep the header its usual height */
+  @media (max-width: 347px) {
+    .site-header__brand {
+      display: flex;
+      align-items: center;
+      min-height: 46px; /* the row height the one-line logo gives */
     }
   }
 </style>

@@ -80,7 +80,7 @@ const d = cloudPath(w, h, seed, bumps);
   }
 
   .bubble__shadow {
-    fill: var(--smudge);
+    fill: var(--bubble-shadow, var(--smudge));
     stroke: none;
     opacity: var(--shadow-o, 0);
     transform: translate(var(--shadow-x, 6px), var(--shadow-y, 9px));

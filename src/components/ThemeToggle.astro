@@ -1,0 +1,167 @@
+---
+/**
+ * Light / dark switch for the header.
+ * The initial theme is set before first paint by the inline script in Base.astro;
+ * this component only handles changes (click, system preference, other tabs).
+ */
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  role="switch"
+  aria-checked="false"
+  aria-label="Dark theme"
+  title="Switch between light and dark theme"
+  data-theme-toggle
+>
+  <span class="theme-toggle__knob" aria-hidden="true"></span>
+  <svg class="theme-toggle__icon theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <g class="sketch">
+      <path d="M12 8.2 C14.3 8.1 15.9 9.8 15.8 12 C15.8 14.2 14.1 15.9 12 15.8 C9.8 15.8 8.2 14.2 8.2 12 C8.2 9.9 9.8 8.3 12 8.2 Z" />
+      <path d="M12 2.6 L12 4.6" /><path d="M12 19.4 L12 21.4" />
+      <path d="M2.6 12 L4.6 12" /><path d="M19.4 12 L21.4 12" />
+      <path d="M5.4 5.4 L6.8 6.8" /><path d="M17.2 17.2 L18.6 18.6" />
+      <path d="M5.4 18.6 L6.8 17.2" /><path d="M17.2 6.8 L18.6 5.4" />
+    </g>
+  </svg>
+  <svg class="theme-toggle__icon theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <g class="sketch">
+      <path d="M14.8 3.6 C10 3.4 6.2 7.2 6.3 12 C6.4 16.6 10.2 20.4 14.8 20.3 C16.6 20.3 18.2 19.7 19.5 18.7 C15.4 18.2 12.6 15.1 12.6 11.4 C12.6 8 14.6 5.1 17.6 4.2 C16.7 3.8 15.8 3.6 14.8 3.6 Z" />
+    </g>
+  </svg>
+</button>
+
+<script>
+  type Theme = 'light' | 'dark';
+  const KEY = 'hh-theme';
+  const root = document.documentElement;
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+
+  const saved = (): Theme | null => {
+    try {
+      const v = localStorage.getItem(KEY);
+      return v === 'light' || v === 'dark' ? v : null;
+    } catch {
+      return null;
+    }
+  };
+  const preferred = (): Theme => saved() ?? (system.matches ? 'dark' : 'light');
+
+  function apply(theme: Theme) {
+    root.dataset.theme = theme;
+    meta?.setAttribute('content', theme === 'dark' ? '#242321' : '#f5f2ea');
+    toggles.forEach((t) => t.setAttribute('aria-checked', String(theme === 'dark')));
+  }
+
+  apply(preferred());
+
+  toggles.forEach((toggle) =>
+    toggle.addEventListener('click', () => {
+      const next: Theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try {
+        localStorage.setItem(KEY, next); // an explicit choice overrides the system setting from now on
+      } catch {
+        /* storage unavailable: the choice lasts for this page view */
+      }
+    }),
+  );
+
+  // Follow the operating system only while the visitor hasn't picked a theme
+  system.addEventListener('change', () => {
+    if (!saved()) apply(preferred());
+  });
+
+  // Keep other open tabs in step
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY) apply(preferred());
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    width: 60px;
+    height: 32px;
+    padding: 3px;
+    margin: 0;
+    color: var(--graphite);
+    background: var(--paper-light);
+    border: 1.5px solid var(--ink);
+    border-radius: 17px 15px 18px 16px / 16px 18px 15px 17px;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    box-shadow: 1px 2px 0 var(--ink);
+  }
+
+  .theme-toggle__knob {
+    position: absolute;
+    top: 2.5px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    background: var(--ink);
+    border-radius: 52% 48% 50% 46% / 48% 52% 46% 50%;
+    transition: transform 0.22s ease;
+  }
+
+  .theme-toggle__icon {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    padding: 3.5px;
+    overflow: visible;
+    transition: color 0.22s ease;
+  }
+
+  .theme-toggle__icon :global(.sketch) {
+    stroke-width: 1.7;
+  }
+
+  /* Light: knob under the sun. Dark: knob slides under the moon. */
+  .theme-toggle__sun {
+    color: var(--paper-light);
+  }
+
+  :global(html[data-theme='dark']) .theme-toggle__knob {
+    transform: translateX(27px);
+  }
+
+  :global(html[data-theme='dark']) .theme-toggle__sun {
+    color: var(--graphite);
+  }
+
+  :global(html[data-theme='dark']) .theme-toggle__moon {
+    color: var(--paper-light);
+  }
+
+  /* Narrow phones: a single round button showing the current theme, so the header still fits */
+  @media (max-width: 400px) {
+    .theme-toggle {
+      width: 33px;
+    }
+    .theme-toggle__moon {
+      display: none;
+    }
+    :global(html[data-theme='dark']) .theme-toggle__sun {
+      display: none;
+    }
+    :global(html[data-theme='dark']) .theme-toggle__moon {
+      display: block;
+    }
+    :global(html[data-theme='dark']) .theme-toggle__knob {
+      transform: none;
+    }
+  }
+</style>

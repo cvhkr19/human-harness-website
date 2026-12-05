@@ -72,9 +72,9 @@ const d = wobblyRect(200, 200, seed, 2.4, 4);
     width: 74px;
     height: 24px;
     transform: translateX(-50%) rotate(-3deg);
-    background: rgba(214, 208, 195, 0.75);
-    border-left: 1px dashed rgba(90, 86, 80, 0.35);
-    border-right: 1px dashed rgba(90, 86, 80, 0.35);
+    background: var(--tape, rgba(214, 208, 195, 0.75));
+    border-left: 1px dashed var(--tape-edge, rgba(90, 86, 80, 0.35));
+    border-right: 1px dashed var(--tape-edge, rgba(90, 86, 80, 0.35));
   }
 
   .note__body {
