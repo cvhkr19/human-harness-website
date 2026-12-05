@@ -140,8 +140,8 @@ export const principles = {
       body: 'Getting a thought out of your head should take seconds. Tidying up can wait — or never happen.',
     },
     {
-      title: 'Built around how people actually work.',
-      body: 'Interruptions, tangents and half-finished threads are normal. The tool should fit that, not fight it.',
+      title: 'Work in the order your mind works.',
+      body: 'Jump between ideas, leave things unfinished, and pick up where you left off. Your tools should adapt to how you work—not the other way around.',
     },
   ],
 } as const;
