@@ -101,7 +101,7 @@ export const howItWorks = {
       id: 'switch',
       verb: 'Switch',
       body: 'Save where you left off and move to another context.',
-      note: 'leave a bookmark in your head',
+      note: 'Save your place. Move to something else',
     },
     {
       id: 'resume',
