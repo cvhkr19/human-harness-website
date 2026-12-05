@@ -32,6 +32,13 @@ export const site = {
   description:
     'Human Harness is an external working memory for a multitasking mind. Capture thoughts, move between different lines of work, and pick up where you left off.',
 
+  /**
+   * Allow search engines to index the site.
+   * false = adds <meta name="robots" content="noindex, nofollow"> (soft launch / not yet public).
+   * Switch to true when you're ready for the site to show up in search results.
+   */
+  indexable: false,
+
   /** Contact placeholder — e.g. 'hello@example.com'. Leave '' until ready. */
   contactEmail: '',
 
