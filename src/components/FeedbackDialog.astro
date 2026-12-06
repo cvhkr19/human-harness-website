@@ -286,8 +286,12 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     padding: clamp(1.6rem, 4vw, 2.6rem) clamp(1.25rem, 5vw, 3rem) clamp(1.6rem, 4vw, 2.4rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--fbd-line) transparent;
+    /* No visible scrollbar, like the page itself (still scrolls with wheel, touch and keys) */
+    scrollbar-width: none;
+  }
+
+  .fbd__scroll::-webkit-scrollbar {
+    display: none;
   }
 
   .fbd__head {
