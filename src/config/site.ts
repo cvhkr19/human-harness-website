@@ -39,11 +39,17 @@ export const site = {
    */
   indexable: false,
 
+  /** Current app version, shown as a small marker beside the logo in the header. Leave '' to hide it. */
+  version: 'v0.1',
+
   /** Contact placeholder — e.g. 'hello@example.com'. Leave '' until ready. */
   contactEmail: '',
 
-  /** Public GitHub repository URL for the app — e.g. 'https://github.com/<owner>/<repo>'. */
-  githubUrl: '',
+  /** LinkedIn profile used for the footer "Contact" link while no contact email is set. */
+  linkedinUrl: 'https://www.linkedin.com/in/cvhkr19/',
+
+  /** GitHub link for the footer: a profile or a repository, e.g. 'https://github.com/<owner>/<repo>'. */
+  githubUrl: 'https://github.com/cvhkr19',
 
   downloads: {
     /** Current version label shown next to the buttons, e.g. 'v0.1.0'. Leave '' until released. */

@@ -41,24 +41,39 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
       <ol class="fbd__list">
         {d.questions.map((q, i) =>
-          'options' in q && q.options ? (
+          q.type === 'features' ? (
             <li class="fbd__q">
-              <fieldset class="fbd__set">
+              <fieldset class="fbd__set" data-features>
                 <legend class="fbd__qlabel"><span class="fbd__num hand">{num(i)}</span>{q.label}</legend>
-                <div class="fbd__options">
+                <p class="fbd__hint fbd__hint--above" id="fbd-features-hint">{q.hint}</p>
+                <div class="fbd__checks" aria-describedby="fbd-features-hint">
                   {q.options.map((opt) => (
-                    <label class="fbd__option">
-                      <input type="radio" name={q.name} value={opt} />
-                      <span>{opt}</span>
+                    <label class="fbd__check">
+                      <input type="checkbox" value={opt.value} data-feature />
+                      <span>{opt.label}</span>
                     </label>
                   ))}
+                  <label class="fbd__check">
+                    <input type="checkbox" value={q.other.value} data-feature data-feature-other aria-controls={`fbd-${q.other.name}`} />
+                    <span>{q.other.label}</span>
+                  </label>
+                </div>
+                <div class="fbd__other" hidden data-other-wrap>
+                  <label class="visually-hidden" for={`fbd-${q.other.name}`}>Which other feature?</label>
+                  <input class="fbd__field" id={`fbd-${q.other.name}`} type="text" name={q.other.name} maxlength="200" placeholder={q.other.placeholder} autocomplete="off" />
                 </div>
               </fieldset>
             </li>
           ) : (
             <li class="fbd__q">
               <label class="fbd__qlabel" for={`fbd-${q.name}`}><span class="fbd__num hand">{num(i)}</span>{q.label}</label>
-              <textarea class="fbd__field" id={`fbd-${q.name}`} name={q.name} rows="3" data-answer></textarea>
+              <textarea class="fbd__field" id={`fbd-${q.name}`} name={q.name} rows="3" placeholder={q.placeholder} data-answer></textarea>
+              {'consent' in q && q.consent && (
+                <label class="fbd__check fbd__consent">
+                  <input type="checkbox" name={q.consent.name} value={q.consent.value} />
+                  <span>{q.consent.label}</span>
+                </label>
+              )}
             </li>
           ),
         )}
@@ -140,6 +155,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       pressedOnBackdrop = false;
     });
 
+    var otherBox = form.querySelector('[data-feature-other]');
+    var otherWrap = form.querySelector('[data-other-wrap]');
+    otherBox.addEventListener('change', function () {
+      otherWrap.hidden = !otherBox.checked;
+      if (otherBox.checked) otherWrap.querySelector('input').focus();
+    });
+
     function setError(text) {
       error.textContent = text || '';
     }
@@ -156,13 +178,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       if (pending) return;
 
       var data = new FormData(form);
-      var answered = Array.prototype.some.call(form.querySelectorAll('[data-answer]'), function (f) {
+      var features = Array.prototype.slice.call(form.querySelectorAll('[data-feature]:checked'));
+      var answered = features.length > 0 || Array.prototype.some.call(form.querySelectorAll('[data-answer]'), function (f) {
         return f.value.trim() !== '';
-      }) || form.querySelector('input[type="radio"]:checked');
+      });
       if (!answered) {
         setError(msg.empty);
         return;
       }
+
+      // Several ticks become one readable value for Splitforms; "Other" text only travels when Other is ticked
+      if (features.length) data.set('features_wanted', features.map(function (f) { return f.value; }).join('; '));
+      if (!form.querySelector('[data-feature-other]').checked) data.delete('features_other');
 
       setError('');
       setPending(true);
@@ -407,6 +434,63 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     border: 1.5px solid var(--fbd-line);
     border-radius: var(--sketch-radius-alt);
     cursor: pointer;
+  }
+
+  .fbd__checks {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .fbd__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.9rem 0.55rem 0.75rem;
+    line-height: 1.4;
+    background: var(--paper-light);
+    border: 1.5px solid var(--fbd-line);
+    border-radius: var(--sketch-radius-alt);
+    cursor: pointer;
+  }
+
+  .fbd__check:hover {
+    border-color: var(--pencil);
+  }
+
+  .fbd__check:has(input:checked) {
+    border-color: var(--ink);
+  }
+
+  .fbd__check input {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0.2rem 0 0;
+    accent-color: var(--ink);
+  }
+
+  .fbd__check input:focus-visible {
+    outline-offset: 3px;
+  }
+
+  .fbd__other {
+    margin-top: 0.6rem;
+  }
+
+  .fbd__consent {
+    margin-top: 0.7rem;
+    font-size: 0.95rem;
+    color: var(--graphite);
+  }
+
+  .fbd__hint--above {
+    margin: -0.2rem 0 0.7rem;
+  }
+
+  .fbd__field::placeholder {
+    color: var(--graphite);
+    opacity: 0.7;
   }
 
   .fbd__option:hover {

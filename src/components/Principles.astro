@@ -1,7 +1,7 @@
 ---
 import Note from './sketch/Note.astro';
 import Icon from './sketch/Icon.astro';
-import { principles } from '../content/landing';
+import { principles, fragments } from '../content/landing';
 
 const icons = ['heart', 'lock', 'capture', 'path'] as const;
 ---
@@ -11,6 +11,7 @@ const icons = ['heart', 'lock', 'capture', 'path'] as const;
     <div class="principles__head">
       <p class="eyebrow">{principles.eyebrow}</p>
       <h2 class="section-title" id="principles-title">{principles.title}</h2>
+      <p class="principles__aside hand">{fragments.overcomplicate}</p>
     </div>
 
     <Note seed={77} class="principles__sheet">
@@ -44,6 +45,13 @@ const icons = ['heart', 'lock', 'capture', 'path'] as const;
   .principles__head {
     position: sticky;
     top: 2rem;
+  }
+
+  .principles__aside {
+    margin-top: 1rem;
+    font-size: 1.5rem;
+    color: var(--graphite);
+    transform: rotate(-1.5deg);
   }
 
   .principles__grid :global(.principles__sheet) {

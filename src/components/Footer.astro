@@ -4,7 +4,10 @@ import { site, isSet } from '../config/site';
 
 const year = new Date().getFullYear();
 const feedbackHref = isSet(site.feedback.formUrl) ? site.feedback.formUrl : '#feedback';
-const contactHref = isSet(site.contactEmail) ? `mailto:${site.contactEmail}` : '';
+// Contact: an email address if one is set, otherwise the LinkedIn profile
+const contactEmail = isSet(site.contactEmail) ? `mailto:${site.contactEmail}` : '';
+const contactHref = contactEmail || (isSet(site.linkedinUrl) ? site.linkedinUrl : '');
+const contactExternal = !contactEmail && contactHref !== '';
 ---
 
 <footer class="site-footer">
@@ -19,12 +22,26 @@ const contactHref = isSet(site.contactEmail) ? `mailto:${site.contactEmail}` : '
         <li><a href="#download">Download</a></li>
         <li><a href={feedbackHref}>Feedback</a></li>
         <li>
-          {contactHref ? <a href={contactHref}>Contact</a> : <span class="is-soon">Contact <small>(soon)</small></span>}
+          {
+            contactHref ? (
+              contactExternal ? (
+                <a href={contactHref} target="_blank" rel="noopener">
+                  Contact<span class="visually-hidden"> (LinkedIn, opens in a new tab)</span>
+                </a>
+              ) : (
+                <a href={contactHref}>Contact</a>
+              )
+            ) : (
+              <span class="is-soon">Contact <small>(soon)</small></span>
+            )
+          }
         </li>
         <li>
           {
             isSet(site.githubUrl) ? (
-              <a href={site.githubUrl} rel="noopener">GitHub</a>
+              <a href={site.githubUrl} target="_blank" rel="noopener">
+                GitHub<span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
             ) : (
               <span class="is-soon">GitHub <small>(soon)</small></span>
             )

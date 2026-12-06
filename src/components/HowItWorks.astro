@@ -1,5 +1,5 @@
 ---
-import { howItWorks } from '../content/landing';
+import { howItWorks, fragments } from '../content/landing';
 import { cloudPath } from '../lib/sketch';
 
 const smallCloud = cloudPath(90, 56, 17, 9, 6);
@@ -81,6 +81,7 @@ const smallCloud = cloudPath(90, 56, 17, 9, 6);
         ))}
       </ol>
     </div>
+    <p class="how__aside hand">{fragments.sequence}</p>
   </div>
 </section>
 
@@ -176,6 +177,14 @@ const smallCloud = cloudPath(90, 56, 17, 9, 6);
     margin-top: 0.6rem;
     font-size: 1.08rem;
     max-width: 22rem;
+  }
+
+  .how__aside {
+    margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+    text-align: right;
+    font-size: 1.5rem;
+    color: var(--graphite);
+    transform: rotate(-1.5deg);
   }
 
   .step__note {
