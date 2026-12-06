@@ -168,4 +168,41 @@ export const feedback = {
   placeholderTitle: 'The feedback form will live here.',
   placeholderBody: 'It isn’t connected yet — check back soon.',
   openForm: 'Open the feedback form',
+  /** The framed area that opens the feedback dialog */
+  entry: {
+    title: 'Open the feedback form',
+    body: 'Six questions. Answer as many as you like.',
+    cta: 'Start writing',
+  },
+  dialog: {
+    label: 'Feedback & early access',
+    title: 'Help shape Human Harness.',
+    description: 'A few questions about how you think, work and manage unfinished ideas.',
+    optionalNote: 'Every question is optional.',
+    close: 'Close feedback form',
+    /** `name` becomes the column name in the Splitforms dashboard */
+    questions: [
+      { name: 'on_the_go', label: 'What do you usually have on the go at once?' },
+      { name: 'lose_train_of_thought', label: 'Where do you usually lose your train of thought?' },
+      { name: 'tracking_unfinished_thoughts', label: 'How do you currently keep track of unfinished thoughts or things you need to return to?' },
+      { name: 'trust_a_tool', label: 'What would make you trust a tool with your thoughts?' },
+      { name: 'tried_human_harness', label: 'Have you tried Human Harness?', options: ['Not yet', 'Tried it briefly', 'Use it regularly'] },
+      { name: 'anything_else', label: 'Anything else you’d like to share?' },
+    ],
+    email: {
+      label: 'Email address',
+      hint: 'Optional. Only used to follow up if you’d like a response.',
+    },
+    submit: 'Share feedback',
+    sending: 'Sending…',
+    successTitle: 'Thank you for sharing your thoughts.',
+    successBody: 'Every response helps shape Human Harness.',
+    errors: {
+      empty: 'Answer at least one question before sending.',
+      network: 'Couldn’t send your feedback. Check your connection and try again — your answers are still here.',
+      generic: 'Something went wrong sending your feedback. Please try again — your answers are still here.',
+    },
+    /** Email subject of the Splitforms notification */
+    subject: 'Human Harness feedback',
+  },
 };

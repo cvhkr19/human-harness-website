@@ -1,0 +1,498 @@
+---
+/**
+ * The feedback form, in a modal dialog opened from the framed area in the Feedback section
+ * (any element with data-feedback-open). Submits to Splitforms with fetch; no page reload.
+ * Answers live in the DOM, so they survive closing and reopening during the same visit.
+ */
+import { site } from '../config/site';
+import { feedback } from '../content/landing';
+import { wobblyRect } from '../lib/sketch';
+
+const d = feedback.dialog;
+const { endpoint, accessKey } = site.feedback.splitforms;
+const edge = wobblyRect(400, 400, 515, 2.2, 5);
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<dialog id="feedback-dialog" class="fbd" aria-labelledby="fbd-title" aria-describedby="fbd-desc">
+  <svg class="fbd__edge" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d={edge} />
+  </svg>
+
+  <button type="button" class="fbd__close" aria-label={d.close} data-fbd-close>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <g class="sketch"><path d="M6 6.4 C10 10 14 14.2 18 17.8" /><path d="M17.8 6 C14 10 10 13.8 6.2 18" /></g>
+    </svg>
+  </button>
+
+  <div class="fbd__scroll">
+    <header class="fbd__head">
+      <p class="fbd__label">{d.label}</p>
+      <h2 class="fbd__title" id="fbd-title" tabindex="-1">{d.title}</h2>
+      <p class="fbd__desc" id="fbd-desc">{d.description}</p>
+      <p class="fbd__note hand" data-fbd-note>{d.optionalNote}</p>
+    </header>
+
+    <form class="fbd__form" action={endpoint} method="post" data-fbd-form>
+      <input type="hidden" name="access_key" value={accessKey} />
+      <input type="hidden" name="subject" value={d.subject} />
+      <!-- Spam honeypot (Splitforms): people never see or fill it -->
+      <input type="text" name="botcheck" class="fbd__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <ol class="fbd__list">
+        {d.questions.map((q, i) =>
+          'options' in q && q.options ? (
+            <li class="fbd__q">
+              <fieldset class="fbd__set">
+                <legend class="fbd__qlabel"><span class="fbd__num hand">{num(i)}</span>{q.label}</legend>
+                <div class="fbd__options">
+                  {q.options.map((opt) => (
+                    <label class="fbd__option">
+                      <input type="radio" name={q.name} value={opt} />
+                      <span>{opt}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </li>
+          ) : (
+            <li class="fbd__q">
+              <label class="fbd__qlabel" for={`fbd-${q.name}`}><span class="fbd__num hand">{num(i)}</span>{q.label}</label>
+              <textarea class="fbd__field" id={`fbd-${q.name}`} name={q.name} rows="3" data-answer></textarea>
+            </li>
+          ),
+        )}
+        <li class="fbd__q fbd__q--email">
+          <label class="fbd__qlabel" for="fbd-email">{d.email.label}</label>
+          <input class="fbd__field" id="fbd-email" type="email" name="email" autocomplete="email" inputmode="email" aria-describedby="fbd-email-hint" />
+          <p class="fbd__hint" id="fbd-email-hint">{d.email.hint}</p>
+        </li>
+      </ol>
+
+      <div class="fbd__actions">
+        <button type="submit" class="btn btn--secondary fbd__submit" data-fbd-submit>
+          <span data-fbd-submit-label>{d.submit}</span> <span aria-hidden="true">→</span>
+        </button>
+        <p class="fbd__error" role="alert" data-fbd-error></p>
+      </div>
+    </form>
+
+    <div class="fbd__done" hidden data-fbd-done>
+      <svg class="fbd__done-mark" viewBox="0 0 32 32" width="44" height="44" aria-hidden="true" focusable="false">
+        <g class="sketch rough"><path d="M5.5 16.8 C8.4 19 10.6 22 12.2 25.2 C15.8 17.4 20.6 11 27 5.5" /></g>
+      </svg>
+      <p class="fbd__done-title" tabindex="-1" data-fbd-done-title>{d.successTitle}</p>
+      <p class="fbd__done-body">{d.successBody}</p>
+    </div>
+  </div>
+</dialog>
+
+<script define:vars={{ msg: { ...d.errors, submit: d.submit, sending: d.sending } }}>
+  // define:vars makes this an inline script; keep it plain ES2017 (no TypeScript).
+  (function () {
+    var dialog = document.getElementById('feedback-dialog');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    var root = document.documentElement;
+    var form = dialog.querySelector('[data-fbd-form]');
+    var submit = dialog.querySelector('[data-fbd-submit]');
+    var submitLabel = dialog.querySelector('[data-fbd-submit-label]');
+    var error = dialog.querySelector('[data-fbd-error]');
+    var done = dialog.querySelector('[data-fbd-done]');
+    var doneTitle = dialog.querySelector('[data-fbd-done-title]');
+    var title = dialog.querySelector('#fbd-title');
+    var note = dialog.querySelector('[data-fbd-note]');
+    var opener = null;
+    var pending = false;
+    var pressedOnBackdrop = false;
+
+    function open(trigger) {
+      if (dialog.open) return;
+      opener = trigger || null;
+      dialog.showModal();
+      root.classList.add('is-dialog-open');
+      // Focus the heading so screen readers start at the top; Tab moves on into the form
+      (done.hidden ? title : doneTitle).focus();
+    }
+
+    function close() {
+      if (dialog.open) dialog.close();
+    }
+
+    // Runs for every way of closing: X, Escape, backdrop
+    dialog.addEventListener('close', function () {
+      root.classList.remove('is-dialog-open');
+      if (opener) opener.focus();
+    });
+
+    document.querySelectorAll('[data-feedback-open]').forEach(function (trigger) {
+      trigger.addEventListener('click', function () { open(trigger); });
+    });
+
+    dialog.querySelector('[data-fbd-close]').addEventListener('click', close);
+
+    // Backdrop: the dialog box fills its own area, so a click whose target is the
+    // <dialog> itself landed outside it. Require the press to start there too, so a
+    // text selection dragged out of a field doesn't close the form.
+    dialog.addEventListener('pointerdown', function (e) { pressedOnBackdrop = e.target === dialog; });
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog && pressedOnBackdrop) close();
+      pressedOnBackdrop = false;
+    });
+
+    function setError(text) {
+      error.textContent = text || '';
+    }
+
+    function setPending(on) {
+      pending = on;
+      submit.disabled = on;
+      form.setAttribute('aria-busy', on ? 'true' : 'false');
+      submitLabel.textContent = on ? msg.sending : msg.submit;
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (pending) return;
+
+      var data = new FormData(form);
+      var answered = Array.prototype.some.call(form.querySelectorAll('[data-answer]'), function (f) {
+        return f.value.trim() !== '';
+      }) || form.querySelector('input[type="radio"]:checked');
+      if (!answered) {
+        setError(msg.empty);
+        return;
+      }
+
+      setError('');
+      setPending(true);
+      try {
+        var res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+        var json = null;
+        try { json = await res.json(); } catch (_) { /* non-JSON error page */ }
+        if (res.ok && json && json.success) {
+          form.hidden = true;
+          note.hidden = true;
+          done.hidden = false;
+          doneTitle.focus();
+        } else {
+          setError((json && json.message) || msg.generic);
+        }
+      } catch (_) {
+        setError(msg.network);
+      } finally {
+        setPending(false);
+      }
+    });
+  })();
+</script>
+
+<style>
+  /* Theme-aware: uses the active palette (Paper Light or Paper Dark) */
+  .fbd {
+    --fbd-line: var(--smudge);
+    position: fixed;
+    width: min(40rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    margin: auto;
+    color: var(--ink);
+    background: var(--paper);
+    border: 0;
+    border-radius: 6px 3px 7px 4px;
+    box-shadow: 0 1.5rem 4rem rgba(15, 14, 12, 0.35);
+    overflow: hidden;
+  }
+
+  :global(html[data-theme='dark']) .fbd {
+    --fbd-line: var(--marker);
+    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.55);
+  }
+
+  .fbd[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fbd::backdrop {
+    background: rgba(18, 17, 15, 0.62);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fbd[open] {
+      animation: fbd-in 0.2s ease-out;
+    }
+    .fbd[open]::backdrop {
+      animation: fbd-fade 0.2s ease-out;
+    }
+  }
+
+  @keyframes fbd-in {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+
+  @keyframes fbd-fade {
+    from { opacity: 0; }
+  }
+
+  /* Keep the page behind still while the form is open */
+  :global(html.is-dialog-open),
+  :global(html.is-dialog-open body) {
+    overflow: hidden;
+  }
+
+  .fbd__edge {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .fbd__edge path {
+    fill: none;
+    stroke: var(--fbd-line);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .fbd__close {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: var(--graphite);
+    background: var(--paper);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .fbd__close:hover {
+    color: var(--ink);
+    background: var(--paper-light);
+  }
+
+  .fbd__scroll {
+    max-height: min(88vh, 62rem);
+    max-height: min(88dvh, 62rem);
+    padding: clamp(1.6rem, 4vw, 2.6rem) clamp(1.25rem, 5vw, 3rem) clamp(1.6rem, 4vw, 2.4rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--fbd-line) transparent;
+  }
+
+  .fbd__head {
+    padding-right: 2.5rem; /* clear of the close button */
+  }
+
+  .fbd__label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--graphite);
+  }
+
+  .fbd__title {
+    margin-top: 0.5rem;
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.6rem);
+  }
+
+  .fbd__title:focus,
+  .fbd__done-title:focus {
+    outline: none;
+  }
+
+  .fbd__desc {
+    margin-top: 0.6rem;
+    color: var(--graphite);
+  }
+
+  .fbd__note {
+    margin-top: 0.4rem;
+    font-size: 1.3rem;
+  }
+
+  .fbd__list {
+    margin: 1.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fbd__q {
+    padding-block: 1.15rem;
+    border-top: 1.5px dashed var(--fbd-line);
+  }
+
+  .fbd__set {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .fbd__qlabel {
+    display: block;
+    padding: 0;
+    margin-bottom: 0.6rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .fbd__num {
+    display: inline-block;
+    min-width: 2.1rem;
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--graphite);
+  }
+
+  .fbd__field {
+    display: block;
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.65rem 0.8rem;
+    font: inherit;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--paper-light);
+    border: 1.5px solid var(--fbd-line);
+    border-radius: 10px 4px 12px 6px;
+    resize: vertical;
+  }
+
+  textarea.fbd__field {
+    min-height: 5.6rem;
+  }
+
+  .fbd__field:hover {
+    border-color: var(--pencil);
+  }
+
+  .fbd__field:focus {
+    border-color: var(--ink);
+  }
+
+  .fbd__field:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .fbd__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .fbd__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem 0.4rem 0.75rem;
+    background: var(--paper-light);
+    border: 1.5px solid var(--fbd-line);
+    border-radius: var(--sketch-radius-alt);
+    cursor: pointer;
+  }
+
+  .fbd__option:hover {
+    border-color: var(--pencil);
+  }
+
+  .fbd__option:has(input:checked) {
+    border-color: var(--ink);
+  }
+
+  .fbd__option input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .fbd__option input:focus-visible {
+    outline-offset: 3px;
+    border-radius: 50%;
+  }
+
+  .fbd__hint {
+    margin-top: 0.45rem;
+    font-size: 0.92rem;
+    color: var(--graphite);
+  }
+
+  .fbd__trap {
+    display: none;
+  }
+
+  .fbd__actions {
+    padding-top: 1.4rem;
+    border-top: 1.5px dashed var(--fbd-line);
+  }
+
+  .fbd__submit[disabled] {
+    opacity: 0.65;
+    cursor: progress;
+    transform: none;
+  }
+
+  .fbd__error {
+    margin-top: 0.9rem;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .fbd__error:empty {
+    display: none;
+  }
+
+  .fbd__done {
+    padding: 2.5rem 0 1rem;
+    text-align: center;
+  }
+
+  .fbd__done-mark {
+    margin: 0 auto 1rem;
+    color: var(--ink);
+  }
+
+  .fbd__done-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.2rem);
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .fbd__done-body {
+    margin-top: 0.5rem;
+    color: var(--graphite);
+  }
+
+  /* Phones: nearly the full screen */
+  @media (max-width: 600px) {
+    .fbd {
+      width: calc(100vw - 1rem);
+    }
+    .fbd__scroll {
+      max-height: calc(100vh - 1rem);
+      max-height: calc(100dvh - 1rem);
+    }
+    .fbd__close {
+      top: 0.45rem;
+      right: 0.45rem;
+    }
+    .fbd__submit {
+      width: 100%;
+    }
+  }
+</style>

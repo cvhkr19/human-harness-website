@@ -71,6 +71,15 @@ export const site = {
     embedUrl: '',
     /** Height of the embedded form in px. */
     embedHeight: 520,
+    /**
+     * Splitforms (https://splitforms.com) receives the in-page feedback form.
+     * The access key is the form's public ID and is meant to sit in client-side code
+     * (never put the account's MCP / API token here). When empty, the placeholder is shown.
+     */
+    splitforms: {
+      endpoint: 'https://splitforms.com/api/submit',
+      accessKey: '577f9b209d3f4e659d8729e9c297f7c9',
+    },
   },
 
   /**

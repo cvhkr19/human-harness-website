@@ -3,8 +3,10 @@ import Icon from './sketch/Icon.astro';
 import { site, isSet } from '../config/site';
 import { feedback } from '../content/landing';
 import { wobblyRect } from '../lib/sketch';
+import FeedbackDialog from './FeedbackDialog.astro';
 
-const { formUrl, embedUrl, embedHeight } = site.feedback;
+const { formUrl, embedUrl, embedHeight, splitforms } = site.feedback;
+const hasForm = isSet(splitforms.accessKey);
 const frame = wobblyRect(400, 300, 202, 3, 4);
 ---
 
@@ -37,7 +39,26 @@ const frame = wobblyRect(400, 300, 202, 3, 4);
       </svg>
 
       {
-        isSet(embedUrl) ? (
+        hasForm ? (
+          <button
+            type="button"
+            class="feedback__entry"
+            aria-haspopup="dialog"
+            aria-controls="feedback-dialog"
+            aria-label={feedback.entry.title}
+            aria-describedby="feedback-entry-body"
+            data-feedback-open
+          >
+            <Icon name="chat" size={44} />
+            <span class="feedback__ph-title">{feedback.entry.title}</span>
+            <span class="feedback__ph-body" id="feedback-entry-body">{feedback.entry.body}</span>
+            <span class="feedback__ghost" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span class="feedback__ghost--tall feedback__entry-cta hand">{feedback.entry.cta} →</span>
+            </span>
+          </button>
+        ) : isSet(embedUrl) ? (
           <iframe
             class="feedback__iframe"
             src={embedUrl}
@@ -61,6 +82,7 @@ const frame = wobblyRect(400, 300, 202, 3, 4);
       }
     </div>
   </div>
+  {hasForm && <FeedbackDialog />}
 </section>
 
 <style>
@@ -133,7 +155,8 @@ const frame = wobblyRect(400, 300, 202, 3, 4);
     background: transparent;
   }
 
-  .feedback__placeholder {
+  .feedback__placeholder,
+  .feedback__entry {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -147,13 +170,83 @@ const frame = wobblyRect(400, 300, 202, 3, 4);
     border-radius: 10px 4px 12px 6px;
   }
 
+  /* The whole frame opens the dialog (the button's ::after covers the frame) */
+  .feedback__entry {
+    width: 100%;
+    margin: 0;
+    font: inherit;
+    background: none;
+    cursor: pointer;
+    transition: border-color 0.18s ease;
+  }
+
+  .feedback__entry::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * clamp(1.2rem, 3vw, 2rem));
+  }
+
+  .feedback__entry:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .feedback__entry .feedback__ph-body {
+    text-wrap: balance;
+  }
+
+  /* Same faint field outlines as the placeholder, with the prompt written in the big one */
+  .feedback__entry .feedback__ghost {
+    opacity: 1;
+  }
+
+  .feedback__entry .feedback__ghost span {
+    border-color: color-mix(in srgb, var(--smudge) 55%, transparent);
+  }
+
+  .feedback__entry-cta {
+    padding: 0.55rem 0.8rem;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    text-align: left;
+    color: var(--graphite);
+    transition: color 0.18s ease;
+  }
+
+  .feedback__entry:hover .feedback__entry-cta {
+    color: var(--ink);
+  }
+
+  .feedback__frame,
+  .feedback__fill,
+  .feedback__line {
+    transition: filter 0.18s ease, fill 0.18s ease, stroke-width 0.18s ease;
+  }
+
+  .feedback__form:has(.feedback__entry:hover) .feedback__frame {
+    filter: drop-shadow(4px 6px 0 var(--marker));
+  }
+
+  .feedback__form:has(.feedback__entry:hover) .feedback__fill {
+    fill: color-mix(in srgb, var(--paper-light), var(--ink) 4%);
+  }
+
+  .feedback__form:has(.feedback__entry:hover) .feedback__line {
+    stroke-width: 2.6;
+  }
+
+  .feedback__entry:hover {
+    border-color: var(--graphite);
+  }
+
   .feedback__ph-title {
+    display: block;
     margin-top: 1rem;
     font-family: var(--font-display);
     font-size: 1.6rem;
   }
 
   .feedback__ph-body {
+    display: block;
     margin-top: 0.3rem;
     color: var(--graphite);
   }
@@ -167,6 +260,7 @@ const frame = wobblyRect(400, 300, 202, 3, 4);
   }
 
   .feedback__ghost span {
+    display: block;
     height: 2.4rem;
     border: 1.5px solid var(--smudge);
     border-radius: 6px 3px 7px 4px;
