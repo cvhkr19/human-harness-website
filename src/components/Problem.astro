@@ -4,6 +4,7 @@
  * questions circling a bookmarked page, slips of decisions with a page of requests, and an idea
  * that keeps growing. Copy lives in src/content/landing.ts (`problem`).
  */
+import Arrow from './sketch/Arrow.astro';
 import Note from './sketch/Note.astro';
 import { problem } from '../content/landing';
 
@@ -72,6 +73,10 @@ const { switching, organizing, developing, more } = problem;
         <ul class="slips hand" aria-label={organizing.decisionsLabel}>
           {organizing.decisions.map((decision) => <li>{decision}</li>)}
         </ul>
+        <p class="afterthought hand">
+          <Arrow class="afterthought__arrow" d="M88 84 C48 90 22 62 30 16" head={[30, 16, -80]} />
+          <span>{organizing.afterthought}</span>
+        </p>
       </div>
 
       <div class="requests">
@@ -353,6 +358,31 @@ const { switching, organizing, developing, more } = problem;
   .slips li:nth-child(3) { transform: rotate(-1deg) translateX(-0.4rem); }
   .slips li:nth-child(4) { transform: rotate(1.4deg); }
 
+  /* A second thought, jotted under the prompt question: no paper, just pencil */
+  .afterthought {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0.9rem 0 0;
+    font-size: 1.3rem;
+    transform: rotate(-3deg) translateX(1.2rem);
+  }
+
+  .afterthought :global(.afterthought__arrow) {
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    margin: -0.2rem 0 0;
+    color: var(--pencil);
+  }
+
+  .afterthought span {
+    max-width: 15rem;
+    text-align: left;
+    text-wrap: balance;
+  }
+
   .requests {
     grid-column: 1 / -1;
     display: grid;
@@ -505,6 +535,9 @@ const { switching, organizing, developing, more } = problem;
   }
 
   @media (max-width: 420px) {
+    .afterthought {
+      transform: rotate(-3deg);
+    }
     .slips li:nth-child(n) {
       transform: rotate(-1deg);
     }

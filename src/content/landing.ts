@@ -78,7 +78,7 @@ export const problem = {
     title: 'Organization and prompt-building overhead',
     core: 'Most tools make you organize your thoughts before you can use them.',
     body: 'You have an idea, a question or a task to get down right now, and first you’re asked to decide where it goes and what shape it takes.',
-    later: 'Asking an AI tool for help later means rereading your notes, working out the context again, picking what’s relevant and writing the prompt by hand.',
+    later: 'Asking an AI tool for help later means rereading your notes, working out the context again, picking what’s relevant and manually rebuilding the prompt, often leaving out data that could have changed the answer.',
     answer: 'Human Harness separates capturing a thought from organizing and using it. Capture first. Decide what to do with it later.',
     decisionsLabel: 'Decisions that get in the way',
     decisions: [
@@ -87,6 +87,8 @@ export const problem = {
       'How should I structure this?',
       'How do I turn these scattered thoughts into a useful prompt for an AI tool?',
     ],
+    /** Scribbled under the prompt question */
+    afterthought: 'Did I give it enough context? What did I forget to mention?',
     artCaption: 'notebook, chat tab, back of a receipt',
     mcp: {
       status: 'Experimental · MCP',
