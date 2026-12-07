@@ -12,6 +12,15 @@
 
 export type PlatformId = 'windows' | 'macos' | 'linux';
 
+export interface DemoShot {
+  /** Path inside `public/`, e.g. 'screenshots/capture.png' */
+  file: string;
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
+}
+
 export interface PlatformDownload {
   id: PlatformId;
   label: string;
@@ -86,6 +95,16 @@ export const site = {
       endpoint: 'https://splitforms.com/api/submit',
       accessKey: '577f9b209d3f4e659d8729e9c297f7c9',
     },
+  },
+
+  /**
+   * "See Human Harness in action". Leave the list empty to show the placeholder.
+   * To add real screenshots: put the image files in `public/screenshots/` and list them here, e.g.
+   *   { file: 'screenshots/capture.png', alt: 'What the picture shows', caption: 'Capture', width: 1600, height: 1000 }
+   * `width` and `height` are the image's pixel size (they stop the page jumping while it loads).
+   */
+  demo: {
+    screenshots: [] as DemoShot[],
   },
 
   /**

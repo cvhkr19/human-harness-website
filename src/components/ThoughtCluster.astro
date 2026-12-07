@@ -1,6 +1,6 @@
 ---
 /**
- * The philosophy cloud and the thoughts branching from it.
+ * The main message cloud and the two thoughts branching from it.
  * Dragging is handled for the whole hero by src/scripts/drag-thoughts.ts
  * (elements marked with data-drag).
  */
@@ -10,9 +10,8 @@ import { philosophy as p } from '../content/landing';
 
 const lines = (text: string) => text.split('\n');
 const supporting = [
-  { cls: 't-a', seed: 144, w: 240, h: 130, tail: 'tl' as const, bumps: 10 },
-  { cls: 't-b', seed: 233, w: 270, h: 140, tail: 'tl' as const, bumps: 11 },
-  { cls: 't-c', seed: 377, w: 250, h: 160, tail: 'tr' as const, bumps: 11 },
+  { cls: 't-a', seed: 233, w: 330, h: 140, tail: 'tl' as const, bumps: 13 },
+  { cls: 't-b', seed: 144, w: 240, h: 140, tail: 'tr' as const, bumps: 10 },
 ];
 ---
 
@@ -28,7 +27,7 @@ const supporting = [
       as="li"
       seed={610}
       w={380}
-      h={210}
+      h={230}
       bumps={13}
       tail="none"
       shadow
@@ -41,7 +40,7 @@ const supporting = [
         <g class="sketch"><path d="M6 30 L16 24" /><path d="M14 10 L20 20" /><path d="M30 4 L30 16" /></g>
       </svg>
       <span class="t-main__text">
-        {lines(p.main).map((line, i) => (<>{i > 0 && <br />}{line}</>))}
+        {lines(p.main).map((line, i) => (<>{i > 0 && <>{' '}<br /></>}{line}</>))}
       </span>
     </Bubble>
 
@@ -59,7 +58,7 @@ const supporting = [
         aria-describedby="thought-help"
         data-drag
       >
-        {lines(p.supporting[i]).map((line, j) => (<>{j > 0 && <br />}{line}</>))}
+        {lines(p.supporting[i]).map((line, j) => (<>{j > 0 && <>{' '}<br /></>}{line}</>))}
       </Bubble>
     ))}
   </ul>
@@ -119,8 +118,8 @@ const supporting = [
 
   .cluster__field {
     display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem; /* room for each cloud's little thought bubbles */
     margin: 0;
     padding: 0.4rem 0 0;
     list-style: none;
@@ -136,13 +135,13 @@ const supporting = [
 
   /* The anchor: biggest, on top, always with a paper shadow */
   .cluster :global(.t-main) {
-    grid-column: 1;
-    grid-row: 1;
     z-index: 2;
-    padding: 1.05em 0.8em 1.15em;
-    font-size: clamp(1.3rem, 7.6cqi, 2.35rem);
+    justify-self: center;
+    width: min(82%, 21rem);
+    padding: 0.62em 0.8em 0.7em;
+    font-size: clamp(2.1rem, 11.5cqi, 3.2rem);
     font-weight: 600;
-    line-height: 1.05;
+    line-height: 1;
     --rot: -2deg;
     --shadow-o: 1;
   }
@@ -158,30 +157,46 @@ const supporting = [
   }
 
   .cluster :global(.t-sup) {
-    padding: 1.15em 1.05em 1.2em;
-    font-size: clamp(1.02rem, 4.9cqi, 1.38rem);
-    line-height: 1.1;
+    padding: 0.85em 1.1em 0.9em;
+    font-size: clamp(1.1rem, 5.4cqi, 1.35rem);
+    line-height: 1.12;
   }
 
   .cluster :global(.t-a) {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 18% 0 0 -9%;
-    --rot: 3deg;
+    justify-self: start;
+    width: min(94%, 20rem);
+    --rot: 1.5deg;
   }
 
   .cluster :global(.t-b) {
-    grid-column: 1;
-    grid-row: 2;
-    margin: -4% 0 0 6%;
-    --rot: -1.5deg;
+    justify-self: end;
+    width: min(62%, 13rem);
+    --rot: -2.5deg;
   }
 
-  .cluster :global(.t-c) {
-    grid-column: 2;
-    grid-row: 2;
-    margin: 12% 0 0 -6%;
-    --rot: 2.5deg;
+  /* Tablets: the two supporting clouds sit side by side under the main one */
+  @container (min-width: 520px) {
+    .cluster__field {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: center;
+      column-gap: 0.5rem;
+      padding-top: 1rem; /* keeps the main cloud clear of the drag hint */
+    }
+    .cluster :global(.t-main) {
+      grid-column: 1 / -1;
+      padding: 0.85em 0.8em 0.95em;
+    }
+    .cluster :global(.t-sup) {
+      padding: 1.15em 1.1em 1.2em;
+    }
+    .cluster :global(.t-a),
+    .cluster :global(.t-b) {
+      justify-self: center;
+    }
+    .cluster :global(.t-b) {
+      width: min(90%, 13rem);
+      margin-top: 1.6rem;
+    }
   }
 
   .cluster__reset {
@@ -262,20 +277,20 @@ const supporting = [
     }
 
     .cluster :global(.t-main) {
-      top: 84px;
+      top: 100px;
       left: 0;
-      width: 100%;
-      padding: 1.25em 0.9em 1.35em;
-      font-size: clamp(2.1rem, calc(5vw - 29px), 2.7rem);
+      width: 97%; /* clears the task list beside it */
+      padding: 0.75em 0.5em 0.85em;
+      font-size: clamp(3.2rem, calc(6vw - 14px), 4.2rem);
     }
 
     .cluster :global(.t-sup) {
-      font-size: clamp(1.3rem, 1.64vw, 1.48rem);
+      padding: 1.8em 0.9em 1.85em;
+      font-size: clamp(1.35rem, 1.7vw, 1.55rem);
     }
 
-    .cluster :global(.t-a) { top: 290px; left: 9%;  width: 62%; }
-    .cluster :global(.t-b) { top: 392px; left: 31%; width: 69%; }
-    .cluster :global(.t-c) { top: 575px; left: 1%;  width: 66%; }
+    .cluster :global(.t-a) { top: 366px; left: 1%;  width: 99%; margin: 0; }
+    .cluster :global(.t-b) { top: 556px; left: 22%; width: 66%; margin: 0; font-size: clamp(1.6rem, 2.1vw, 1.9rem); }
 
     .cluster__reset {
       position: absolute;

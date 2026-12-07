@@ -25,6 +25,7 @@ npm run preview    # serve ./dist locally
 | Feedback form (Tally) link / embed | `src/config/site.ts` → `feedback` |
 | Contact email, GitHub link | `src/config/site.ts` |
 | Page copy (all sections) | `src/content/landing.ts` |
+| Product walkthrough screenshots (placeholder until listed) | `src/config/site.ts` → `demo.screenshots`, images in `public/screenshots/` |
 | Colours, fonts, spacing | `src/styles/global.css` (`:root` variables) |
 | Page sections | `src/components/*.astro` |
 | Hand-drawn building blocks | `src/components/sketch/` |

@@ -12,7 +12,6 @@ const icons = { mobile: 'phone', dictation: 'mic' } as const;
     <div class="section-head section-head--center">
       <p class="eyebrow">{c.eyebrow}</p>
       <h2 class="section-title" id="soon-title">{c.title}</h2>
-      <p class="stamp" role="note"><span>{c.status}</span></p>
       <p class="section-lead">{c.lead}</p>
     </div>
 
@@ -42,23 +41,6 @@ const icons = { mobile: 'phone', dictation: 'mic' } as const;
 <style>
   .soon {
     border-top: 1.5px dashed var(--smudge);
-  }
-
-  .stamp {
-    margin: 1.5rem 0 1.2rem;
-  }
-
-  .stamp span {
-    display: inline-block;
-    padding: 0.25rem 0.8rem 0.3rem;
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--charcoal);
-    border: 2px dashed var(--charcoal);
-    border-radius: var(--sketch-radius-alt);
-    transform: rotate(2deg);
   }
 
   .soon__list {

@@ -1,20 +1,30 @@
 ---
 /**
- * Experimental: Knowledge v1 and Learning v1, both enabled through MCP.
- * Copy lives in src/content/landing.ts (`experimental`), where the honesty rules are noted.
+ * Beyond capture: the experimental MCP capabilities (Knowledge v1 and Learning v1).
+ * Copy lives in src/content/landing.ts (`beyondCapture`), where the honesty rules are noted.
  */
 import Note from './sketch/Note.astro';
 import NotebookSketch from './sketch/NotebookSketch.astro';
-import { experimental as x } from '../content/landing';
+import { beyondCapture as x } from '../content/landing';
 ---
 
-<section class="section experimental" id="experimental" aria-labelledby="experimental-title">
+<section class="section beyond" id="beyond-capture" aria-labelledby="beyond-title">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">{x.eyebrow}</p>
-      <h2 class="section-title" id="experimental-title">{x.title}</h2>
-      <p class="stamp" role="note"><span>{x.status}</span></p>
-      <p class="section-lead">{x.lead}</p>
+    <div class="beyond__head">
+      <div class="beyond__intro">
+        <p class="eyebrow">{x.eyebrow}</p>
+        <h2 class="section-title" id="beyond-title">{x.title}</h2>
+        <p class="stamp" role="note"><span>{x.status}</span></p>
+        <p class="section-lead">{x.lead}</p>
+        <p class="beyond__note">{x.note}</p>
+      </div>
+
+      <Note seed={523} as="article" class="privacy" aria-labelledby="privacy-title">
+        <h3 class="privacy__title" id="privacy-title">{x.privacy.title}</h3>
+        <p class="privacy__lead">{x.privacy.lead}</p>
+        {x.privacy.lines.map((line) => <p class="privacy__p">{line}</p>)}
+        <p class="privacy__honest">{x.privacy.honest}</p>
+      </Note>
     </div>
 
     <!-- Knowledge v1 -->
@@ -23,7 +33,6 @@ import { experimental as x } from '../content/landing';
         <p class="xp__label hand">{x.knowledge.label}</p>
         <h3 class="xp__title" id="xp-knowledge-title">{x.knowledge.title}</h3>
         <p class="xp__p">{x.knowledge.intro}</p>
-        <p class="context-note hand">{x.knowledge.contextNote}</p>
         <ol class="xp__steps">
           {x.knowledge.steps.map((step, i) => (
             <li>
@@ -33,13 +42,13 @@ import { experimental as x } from '../content/landing';
           ))}
         </ol>
         <p class="xp__promise"><span class="marker">{x.knowledge.promise}</span></p>
+        <p class="xp__other">{x.knowledge.other}</p>
       </div>
 
       <div class="xp__side">
         <NotebookSketch caption={x.knowledge.artCaption} />
         <blockquote class="pullquote">
-          <p>“{x.knowledge.quote.text}”</p>
-          <p class="pullquote__follow hand">{x.knowledge.quote.follow}</p>
+          <p>“{x.knowledge.quote}”</p>
         </blockquote>
         <p class="margin-note hand">{x.knowledge.caution}</p>
       </div>
@@ -68,30 +77,11 @@ import { experimental as x } from '../content/landing';
         </aside>
       </div>
     </article>
-
-    <!-- Beyond notebooks + privacy -->
-    <div class="xp xp--foot">
-      <div class="xp__text">
-        <h3 class="xp__title xp__title--sm">{x.beyond.title}</h3>
-        <p class="xp__p">{x.beyond.body}</p>
-        <ul class="tags hand" aria-label="Examples of what you can ask for">
-          {x.beyond.examples.map((e) => <li>{e}</li>)}
-        </ul>
-      </div>
-
-      <Note seed={523} as="article" class="privacy" aria-labelledby="privacy-title">
-        <h3 class="privacy__title" id="privacy-title">{x.privacy.title}</h3>
-        <p class="privacy__lead">{x.privacy.lines[0]}</p>
-        <p class="privacy__p">{x.privacy.lines[1]}</p>
-        <p class="privacy__p">{x.privacy.lines[2]}</p>
-        <p class="privacy__honest">{x.privacy.honest}</p>
-      </Note>
-    </div>
   </div>
 </section>
 
 <style>
-  .experimental {
+  .beyond {
     border-top: 1.5px dashed var(--smudge);
   }
 
@@ -112,8 +102,18 @@ import { experimental as x } from '../content/landing';
     transform: rotate(-3deg);
   }
 
-  .section-head {
-    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  .beyond__head {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+    margin-bottom: clamp(2rem, 5vw, 3rem);
+  }
+
+  .beyond__note {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    color: var(--graphite);
   }
 
   /* ───────── One capability ───────── */
@@ -131,11 +131,6 @@ import { experimental as x } from '../content/landing';
     grid-template-columns: 0.9fr 1.1fr;
   }
 
-  .xp--foot {
-    grid-template-columns: 1.1fr 0.9fr;
-    align-items: center;
-  }
-
   .xp__text {
     max-width: 34rem;
   }
@@ -151,10 +146,6 @@ import { experimental as x } from '../content/landing';
   .xp__title {
     margin-top: 0.2rem;
     font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
-  }
-
-  .xp__title--sm {
-    font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.2rem);
   }
 
   .xp__p {
@@ -206,6 +197,12 @@ import { experimental as x } from '../content/landing';
     white-space: normal;
   }
 
+  .xp__other {
+    margin-top: 1.2rem;
+    font-size: 0.98rem;
+    color: var(--graphite);
+  }
+
   .xp__side {
     display: grid;
     gap: 1.6rem;
@@ -229,13 +226,6 @@ import { experimental as x } from '../content/landing';
     text-wrap: balance;
   }
 
-  .pullquote__follow {
-    margin-top: 0.4rem;
-    font-family: var(--font-hand);
-    font-size: 1.4rem;
-    line-height: 1.2;
-  }
-
   .margin-note {
     position: relative;
     max-width: 21rem;
@@ -252,15 +242,6 @@ import { experimental as x } from '../content/landing';
     top: -0.1rem;
     font-size: 1.8rem;
     color: var(--charcoal);
-  }
-
-  .context-note {
-    margin: 0.9rem 0 0 1.2rem;
-    max-width: 24rem;
-    font-size: 1.45rem;
-    line-height: 1.2;
-    color: var(--graphite);
-    transform: rotate(-1deg);
   }
 
   .annotation {
@@ -338,28 +319,9 @@ import { experimental as x } from '../content/landing';
     border-top: 1.5px dashed var(--smudge);
   }
 
-  /* ───────── Beyond notebooks ───────── */
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 1.2rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .tags li {
-    padding: 0.1rem 0.9rem 0.2rem;
-    font-size: 1.35rem;
-    color: var(--charcoal);
-    border: 1.5px dashed var(--pencil);
-    border-radius: var(--sketch-radius);
-  }
-
   /* ───────── Privacy ───────── */
 
-  .xp--foot :global(.privacy) {
+  .beyond__head :global(.privacy) {
     padding: 2rem 1.6rem 1.6rem;
     transform: rotate(0.8deg);
   }
@@ -388,9 +350,9 @@ import { experimental as x } from '../content/landing';
   }
 
   @media (max-width: 860px) {
+    .beyond__head,
     .xp,
-    .xp--learning,
-    .xp--foot {
+    .xp--learning {
       grid-template-columns: 1fr;
     }
 

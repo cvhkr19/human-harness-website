@@ -32,15 +32,14 @@ export const heroThoughts = {
 
 /**
  * The draggable thought cluster in the hero.
- * `main` is the philosophy; `supporting` are smaller thoughts branching from it.
+ * `main` is the central message; `supporting` are the practical benefit, then the outcome.
  * Use '\n' to suggest a line break inside a cloud.
  */
 export const philosophy = {
-  main: 'Don’t outsource\nyour thinking.',
+  main: 'Multitask\nfreely.',
   supporting: [
-    'Let unfinished\nideas grow.',
-    'Connect thoughts.\nBuild understanding.',
-    'Capture now.\nOrganize when\nyou’re ready.',
+    'Offload context-switching\noverhead between tasks.',
+    'More room\nto think.',
   ],
   hint: {
     pointer: 'Drag and arrange\nyour thoughts',
@@ -51,97 +50,160 @@ export const philosophy = {
   instructions: 'Movable thought. Use the arrow keys to move it; hold Shift to move further.',
 };
 
+/*
+ * Page story, in order: hero → problem → product demo → how it works
+ * → beyond capture (experimental) → principles → coming soon → download → feedback.
+ * Each idea is explained once, in the section that owns it.
+ */
+
+/**
+ * The three problems. This section establishes the need only: the workflow belongs to “How it works”,
+ * the detail of the AI capabilities to “Beyond capture” (same honesty rules as noted there).
+ */
 export const problem = {
-  eyebrow: 'Sound familiar?',
-  title: 'Most of the effort goes into remembering where you were.',
-  lead:
-    'Working across several things at once is natural. Holding all of it in your head is what wears you out.',
-  scenes: [
-    {
-      id: 'parallel',
-      title: 'Three things on the go',
-      note: 'the report, the bug, the trip… and something else I forgot',
+  /** Heading for screen readers; the three themes carry the section visually */
+  heading: 'Three problems with keeping track',
+  switching: {
+    title: 'Context-switching overhead',
+    core: 'Multitasking isn’t inherently the problem. The mental overhead of managing several unfinished tasks is.',
+    body: 'It’s natural to move between projects, research, learning, personal tasks and ideas. But every time you come back to one, you first have to remember where it stood.',
+    cost: 'That overhead can push you into doing one thing at a time, even when working across several suits you better.',
+    answer: 'Human Harness keeps track of those contexts for you, so you can move between tasks without carrying the state of each one in your head.',
+    whatIf: 'What if we offloaded the context-switching overhead?',
+    questionsLabel: 'Questions that meet you on the way back',
+    questions: ['Where did I leave off?', 'What was I thinking?', 'What was I waiting for?', 'What should I do next?'],
+    scribble: 'Multitasking isn’t the enemy. Losing track of where you left off is.',
+  },
+  organizing: {
+    title: 'Organization and prompt-building overhead',
+    core: 'Most tools make you organize your thoughts before you can use them.',
+    body: 'You have an idea, a question or a task to get down right now, and first you’re asked to decide where it goes and what shape it takes.',
+    later: 'Asking an AI tool for help later means rereading your notes, working out the context again, picking what’s relevant and writing the prompt by hand.',
+    answer: 'Human Harness separates capturing a thought from organizing and using it. Capture first. Decide what to do with it later.',
+    decisionsLabel: 'Decisions that get in the way',
+    decisions: [
+      'Which folder does this belong in?',
+      'What tags should I add?',
+      'How should I structure this?',
+      'How do I turn these scattered thoughts into a useful prompt for an AI tool?',
+    ],
+    artCaption: 'notebook, chat tab, back of a receipt',
+    mcp: {
+      status: 'Experimental · MCP',
+      title: 'When you want help, just ask',
+      body: 'Your AI tool can read a context through MCP, once you’ve explicitly enabled that context for AI access. For example:',
+      asks: [
+        'Search my last 10 thoughts in this context and help me expand the idea.',
+        'Find my last 5 open tasks in this context and help me implement them.',
+        'Read these thoughts, understand what I was working on, and propose an implementation plan.',
+      ],
     },
-    {
-      id: 'idea',
-      title: 'An idea at the wrong moment',
-      note: 'great idea — while doing the dishes',
+    scribble: 'Capture now. Build the prompt when you need it.',
+  },
+  developing: {
+    title: 'Ideas and learning remain undeveloped',
+    core: 'Capturing an idea is only the beginning.',
+    body: 'Interesting ideas, questions and things you’ve learned get written down and often never revisited. Complex topics stay hard, and scattered thoughts don’t turn into knowledge on their own.',
+    answer: 'In Human Harness you can come back to a thought, add thoughts beneath it, explore the questions it raises, research further and build understanding gradually.',
+    ai: {
+      status: 'Experimental',
+      lead: 'A connected AI tool could also help you:',
+      items: [
+        'expand an idea you captured',
+        'simplify a complex topic and explain its jargon',
+        'explore related questions and find learning resources',
+      ],
     },
-    {
-      id: 'waiting',
-      title: 'Waiting on someone',
-      note: 'blocked → start something else → forget the first thing',
-    },
-    {
-      id: 'lost',
-      title: 'Back from a break',
-      note: 'wait… where did I leave off?',
-    },
-    {
-      id: 'scattered',
-      title: 'Thoughts everywhere',
-      note: 'notebook, voice memo, chat tab, back of a receipt',
-    },
-  ],
+    /** The illustration: an unrelated idea is set aside during other work, then returned to */
+    threadLabel: 'An idea captured during other work and explored later',
+    seed: 'an idea strikes while I’m working on something else',
+    thread: ['capture it, and keep my train of thought', 'come back and explore it later', 'could this idea actually work?'],
+    scribble: 'An idea doesn’t have to end when you capture it.',
+  },
+  /** Link from an experimental mention to the section that explains it */
+  more: 'More under Beyond capture',
 } as const;
 
 export const howItWorks = {
   eyebrow: 'How it works',
-  title: 'Three small moves. That’s the whole idea.',
+  title: 'A different way to work with your thoughts.',
   lead:
-    'Human Harness doesn’t ask you to plan your day or build a system first. It holds your place, so you don’t have to.',
+    'Human Harness is built for multitasking. It never asks you to finish one thing before starting another, or to build a system before it helps.',
+  /** Handwritten aside: the first time “context” matters */
+  contextNote: 'A “context” is just a fancy word for the record of your thought stream.',
   steps: [
     {
       id: 'capture',
       verb: 'Capture',
-      body: 'Quickly save a thought before it disappears.',
+      body: 'Get a thought down quickly. Nothing has to be organized first.',
       note: 'before it floats away',
     },
     {
       id: 'switch',
       verb: 'Switch',
-      body: 'Save where you left off and move to another context.',
+      body: 'Move between several contexts and lines of work whenever you need to.',
       note: 'Save your place. Move to something else',
     },
     {
-      id: 'resume',
-      verb: 'Resume',
-      body: 'Return to your previous train of thought without reconstructing everything from memory.',
+      id: 'return',
+      verb: 'Return',
+      body: 'Pick unfinished work back up with your earlier thoughts right there, instead of rebuilding them from memory.',
       note: 'right where you were',
     },
+    {
+      id: 'explore',
+      verb: 'Explore',
+      body: 'Add thoughts beneath existing thoughts, so an idea can branch as far as it needs to.',
+      note: 'one thought leads to another',
+    },
+    {
+      id: 'develop',
+      verb: 'Develop',
+      body: 'Follow questions and tasks through their in-between states, and build further work on what you’ve captured.',
+      note: 'open → in progress → answered',
+    },
   ],
+  distinction: {
+    line: 'Note-taking helps you store what you know. Human Harness helps you keep track of what you’re thinking about.',
+    body: 'It’s designed around your ongoing working context, what you’re in the middle of, more than around standalone notes. Both have their place.',
+  },
 } as const;
 
 /**
- * Experimental: Knowledge v1 and Learning v1, both enabled through MCP.
- * Honesty rules for this section: AI access is per context and always explicit; the AI proposes,
- * the user decides; nothing here is a built-in native AI feature; no timelines, no named AI tools.
+ * Beyond capture: the experimental MCP capabilities.
+ * Honesty rules: AI is optional; access is per context and always explicit; the AI proposes and the
+ * user decides; nothing here is a built-in native AI feature; no timelines, no named AI tools.
  */
-export const experimental = {
-  eyebrow: 'Experimental',
-  title: 'Put your thinking to work with AI — on your terms.',
+export const beyondCapture = {
+  eyebrow: 'Beyond capture',
+  title: 'Your thoughts can become something more.',
   status: 'Experimental',
   lead:
-    'These capabilities are experimental. They work through MCP, which lets an AI tool you connect read the contexts you’ve chosen to enable. They aren’t built-in AI features, and they may change.',
+    'Human Harness is an external working memory for you, not a memory system for an AI. AI is optional. If you want it, MCP lets an AI tool you connect work with the context you choose.',
+  note: 'These aren’t built-in AI features, and they may change.',
+  privacy: {
+    title: 'Your thoughts stay under your control.',
+    lead: 'AI access is not automatic.',
+    lines: [
+      'You explicitly enable individual contexts before an AI tool can read them.',
+      'Decide what to share, what to generate and what to keep.',
+    ],
+    honest: 'What an AI tool reads goes to that tool, so enable what you’re comfortable sharing.',
+  },
   knowledge: {
     label: 'Knowledge v1',
     title: 'Turn thinking into knowledge',
-    intro:
-      'Human Harness captures your thoughts inside contexts. Through MCP, a connected AI tool can read a context you’ve enabled and propose a structured notebook from what’s in it.',
-    /** Handwritten aside under the intro */
-    contextNote: 'A “context” is just a fancy word for the record of your thought stream.',
+    intro: 'Your AI tool reads one of your contexts and proposes a structured notebook from what’s in it.',
     steps: [
-      'Capture thoughts, questions, discoveries, decisions and unfinished ideas as you work.',
-      'Explicitly enable AI access for the relevant context.',
-      'Ask your AI tool to turn that context into a notebook.',
+      'Enable AI access for the context.',
+      'Ask your AI tool to turn it into a notebook.',
       'Review the proposal and decide what becomes part of your knowledge.',
     ],
     promise: 'The AI proposes. You decide what to keep, change or discard.',
+    other:
+      'You can also ask for activity logs, structured summaries or other documents. Your AI tool writes them from the context; they aren’t separate Human Harness features.',
     artCaption: 'you decide',
-    quote: {
-      text: 'Knowledge isn’t just what we know. It’s also how we arrive at what we know.',
-      follow: 'Not just what you learned, but what led you there.',
-    },
+    quote: 'Knowledge isn’t just what we know. It’s also how we arrive at what we know.',
     caution: 'Hand off when you’re ready. An idea finished for you can hide a better one.',
   },
   learning: {
@@ -149,42 +211,51 @@ export const experimental = {
     title: 'Learn through your own knowledge',
     idea: 'Learn from what you already know.',
     intro:
-      'Learning is a different workflow. You ask your AI tool questions and have it use what you’ve already captured in Human Harness, so its explanations and recommendations fit you and your material. It’s a conversation, not just a summary.',
+      'Ask questions and have your AI tool answer with what you’ve already captured in mind, so explanations and suggestions fit your material. It’s a conversation, not a summary.',
     asksTitle: 'Things you might ask',
     asks: [
       'Explain this in simpler language.',
       'De-jargonize this technical concept.',
-      'Ask me questions based on what I’ve already captured.',
       'What should I learn next, given what I know?',
-      'How do the concepts in this context connect?',
-      'Help me build this using what’s in this context.',
+      'How do these ideas connect?',
+      'Help me develop this idea.',
     ],
     note: 'Learning is capturing the core ideas.',
     history: {
       title: 'A way in: follow the history of an idea',
-      body:
-        'One way to understand a subject is to follow the historical development of its ideas: what came before, what problem an idea solved, and how it led to the next idea.',
+      body: 'What came before, what problem an idea solved, and how it led to the next one.',
     },
-  },
-  beyond: {
-    title: 'Beyond notebooks',
-    body:
-      'MCP isn’t limited to notebooks. Ask your connected AI tool to read a context you’ve enabled and make something useful from it. Your tool does the writing from that context’s data; these aren’t each a dedicated Human Harness feature.',
-    examples: ['Notebooks', 'Activity logs', 'Structured summaries', 'Learning material', 'Explanations', 'Other documents'],
-  },
-  privacy: {
-    title: 'Your thoughts stay under your control.',
-    lines: [
-      'AI access is not automatic.',
-      'You explicitly enable individual contexts before an AI tool can read them.',
-      'Decide what to share, what to generate and what to keep.',
-    ],
-    honest:
-      'An AI tool can read only the contexts you’ve enabled — and what it reads goes to that tool, so enable what you’re comfortable sharing.',
   },
 };
 
-/** Small thoughts scattered between sections: margin notes, standalone lines and asides. */
+/** Real screenshots go in `site.demo.screenshots` (src/config/site.ts); until then a placeholder is shown. */
+export const demo = {
+  eyebrow: 'Product walkthrough',
+  title: 'See Human Harness in action.',
+  placeholder: 'Product walkthrough coming soon.',
+  placeholderBody: 'Screens from the real app will go here.',
+};
+
+export const principles = {
+  eyebrow: 'What we believe',
+  title: 'A few principles we don’t compromise on.',
+  items: [
+    {
+      title: 'Don’t outsource your thinking.',
+      body: 'Help is welcome. The conclusions stay yours.',
+    },
+    {
+      title: 'Work in the order your mind works.',
+      body: 'Your tools should adapt to how you work—not the other way around.',
+    },
+    {
+      title: 'Your thoughts belong to you.',
+      body: 'What you capture is personal. Human Harness is built local-first, so your data stays under your control.',
+    },
+  ],
+} as const;
+
+/** Small thoughts written in the margins of sections. */
 export const fragments = {
   sequence: 'No need to follow the chronological order.',
   overcomplicate: '…and we try not to overcomplicate it.',
@@ -195,8 +266,7 @@ export const fragments = {
 export const comingSoon = {
   eyebrow: 'Coming soon',
   title: 'Still on the drawing board.',
-  lead: 'Ideas we’re working toward. None of these are available yet, and we’re not promising dates.',
-  status: 'Coming soon',
+  lead: 'We’re not promising dates.',
   unavailable: 'Not available yet',
   items: [
     {
@@ -206,31 +276,8 @@ export const comingSoon = {
     },
     {
       id: 'dictation',
-      title: 'Dictation tool integrations',
+      title: 'Dictation engine integrations',
       body: 'Better compatibility and workflows with external dictation tools.',
-    },
-  ],
-} as const;
-
-export const principles = {
-  eyebrow: 'What we believe',
-  title: 'A few principles we don’t compromise on.',
-  items: [
-    {
-      title: 'Your thoughts belong to you.',
-      body: 'What you capture is personal. It should stay that way.',
-    },
-    {
-      title: 'Local-first. User-owned data.',
-      body: 'Human Harness is built local-first, so your data stays under your control.',
-    },
-    {
-      title: 'Capture first. Organize later.',
-      body: 'Getting a thought out of your head should take seconds. Tidying up can wait — or never happen.',
-    },
-    {
-      title: 'Work in the order your mind works.',
-      body: 'Jump between ideas, leave things unfinished, and pick up where you left off. Your tools should adapt to how you work—not the other way around.',
     },
   ],
 } as const;
