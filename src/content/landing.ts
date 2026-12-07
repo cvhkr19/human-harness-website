@@ -193,7 +193,7 @@ export const beyondCapture = {
     honest: 'What an AI tool reads goes to that tool, so enable what you’re comfortable sharing.',
   },
   knowledge: {
-    label: 'Knowledge v1',
+    label: 'Knowledge v0.1',
     title: 'Turn thinking into knowledge',
     intro: 'Your AI tool reads one of your contexts and proposes a structured notebook from what’s in it.',
     steps: [
@@ -209,7 +209,7 @@ export const beyondCapture = {
     caution: 'Hand off when you’re ready. An idea finished for you can hide a better one.',
   },
   learning: {
-    label: 'Learning v1',
+    label: 'Learning v0.1',
     title: 'Learn through your own knowledge',
     idea: 'Learn from what you already know.',
     intro:
