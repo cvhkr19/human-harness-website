@@ -108,6 +108,16 @@ export const site = {
   },
 
   /**
+   * Public star counter in the header (see src/components/StarCounter.astro).
+   * Abacus needs no key or account: anyone who knows these names can read or add to the counter.
+   */
+  starCounter: {
+    baseUrl: 'https://abacus.jasoncameron.dev',
+    namespace: 'human-harness',
+    key: 'website-stars',
+  },
+
+  /**
    * Reserved for later: total installer downloads from GitHub Releases.
    * Not implemented yet — see README → "Adding download statistics".
    */

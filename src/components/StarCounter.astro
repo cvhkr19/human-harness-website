@@ -1,0 +1,221 @@
+---
+/**
+ * A public "star" counter in the header, backed by Abacus (docs: https://v2.jasoncameron.dev/abacus/).
+ *   GET {base}/get/{namespace}/{key} → 200 { value }  or  404 { error: "Key not found" } (no stars yet)
+ *   GET {base}/hit/{namespace}/{key} → 200 { value }  (adds one; creates the counter on first use)
+ * It is a show of appreciation, not a vote count: the localStorage flag only discourages repeats.
+ * `npm run dev` counts on a separate "-dev" key, so local clicks never reach the public number.
+ */
+import Icon from './sketch/Icon.astro';
+import { site } from '../config/site';
+
+const { baseUrl, namespace, key } = site.starCounter;
+const path = `${namespace}/${import.meta.env.DEV ? `${key}-dev` : key}`;
+---
+
+<div class="star">
+  <button
+    type="button"
+    class="star__button"
+    data-star
+    data-get={`${baseUrl}/get/${path}`}
+    data-hit={`${baseUrl}/hit/${path}`}
+    aria-label="Star Human Harness"
+    title="Star Human Harness"
+  >
+    <Icon name="star" size={17} rough={false} class="star__icon" />
+    <span class="star__count" data-star-count aria-hidden="true">…</span>
+  </button>
+  <!-- Short messages: shown beside the button and read out by screen readers -->
+  <span class="star__note hand" data-star-note role="status"></span>
+</div>
+
+<script>
+  const FLAG = 'hh-starred';
+  const TIMEOUT_MS = 8000;
+
+  const button = document.querySelector<HTMLButtonElement>('[data-star]');
+  if (button) setUp(button);
+
+  function setUp(button: HTMLButtonElement) {
+    const countEl = button.querySelector<HTMLElement>('[data-star-count]')!;
+    const note = button.parentElement!.querySelector<HTMLElement>('[data-star-note]')!;
+    // 999, 1.2K, 12K, 3.4M: four characters at most. Floors, so 1,990 reads "1.9K" and never overstates.
+    const short = new Intl.NumberFormat('en', { notation: 'compact', roundingMode: 'floor' } as Intl.NumberFormatOptions);
+
+    let count: number | null = null;
+    let busy = false;
+    let starred = readFlag();
+    let noteTimer = 0;
+
+    function readFlag(): boolean {
+      try {
+        return localStorage.getItem(FLAG) === '1';
+      } catch {
+        return false;
+      }
+    }
+
+    function render() {
+      countEl.textContent = count !== null ? short.format(count) : busy ? '…' : '–';
+      const total = count !== null ? `${count.toLocaleString('en')} ${count === 1 ? 'star' : 'stars'}` : 'Star count unavailable';
+      const action = starred ? 'You starred Human Harness' : 'Star Human Harness';
+      button.setAttribute('aria-label', `${action}. ${total}.`);
+      button.title = `${action} · ${total}`;
+      button.classList.toggle('is-starred', starred);
+      // aria-disabled rather than disabled, so keyboard focus isn't lost mid-request
+      button.setAttribute('aria-disabled', String(busy || (starred && count !== null)));
+      button.setAttribute('aria-busy', String(busy));
+    }
+
+    function say(message: string) {
+      window.clearTimeout(noteTimer);
+      note.textContent = message;
+      noteTimer = window.setTimeout(() => (note.textContent = ''), 3500);
+    }
+
+    /** Returns the counter's value, or throws with the HTTP status (0 = no usable response). */
+    async function ask(url: string, missingIsZero = false): Promise<number> {
+      const res = await fetch(url, {
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && Number.isSafeInteger(data?.value) && data.value >= 0) return data.value;
+      if (missingIsZero && res.status === 404 && data?.error === 'Key not found') return 0;
+      throw Object.assign(new Error('Counter request failed'), { status: res.status });
+    }
+
+    async function load() {
+      if (busy) return;
+      busy = true;
+      render();
+      try {
+        count = await ask(button.dataset.get!, true);
+      } catch {
+        count = null; // shows "–"; clicking or coming back online tries again
+      }
+      busy = false;
+      render();
+    }
+
+    async function addStar() {
+      busy = true;
+      note.textContent = '';
+      render();
+      try {
+        count = await ask(button.dataset.hit!); // the number changes only once the counter confirms it
+        starred = true;
+        try {
+          localStorage.setItem(FLAG, '1');
+        } catch {
+          /* storage unavailable: remembered for this page view only */
+        }
+        say('thank you!');
+      } catch (error) {
+        say((error as { status?: number }).status === 429 ? 'too many tries, wait a moment' : 'couldn’t add your star');
+      }
+      busy = false;
+      render();
+    }
+
+    button.addEventListener('click', () => {
+      if (busy) return;
+      starred = starred || readFlag(); // another tab may have starred since this page loaded
+      if (!starred) addStar();
+      else if (count === null) load();
+      else say('already starred');
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key !== FLAG) return;
+      starred = readFlag();
+      render();
+    });
+    window.addEventListener('online', () => {
+      if (count === null) load();
+    });
+
+    load();
+  }
+</script>
+
+<style>
+  .star {
+    position: relative;
+    flex: none;
+    display: flex;
+  }
+
+  /* No script, no button (the same signal the theme toggle uses) */
+  :global(html:not([data-theme])) .star {
+    display: none;
+  }
+
+  /* Quieter than Download: a thin pencil outline and no shadow */
+  .star__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 32px;
+    padding: 0 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--graphite);
+    background: transparent;
+    border: 1.5px solid var(--pencil);
+    border-radius: 17px 15px 18px 16px / 16px 18px 15px 17px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .star__button:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .star__button[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  .star__button :global(.sketch) {
+    stroke-width: 2.4;
+  }
+
+  .star__button.is-starred {
+    color: var(--ink);
+  }
+
+  .star__button.is-starred :global(.star__icon path) {
+    fill: currentColor;
+  }
+
+  .star__count {
+    min-width: 1ch;
+    text-align: center;
+  }
+
+  /* Hangs below the button so it never moves the header */
+  .star__note {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    font-size: 1.15rem;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Phones: tighter, so the header still fits */
+  @media (max-width: 400px) {
+    .star__button {
+      gap: 0.2rem;
+      padding: 0 0.35rem;
+      font-size: 0.95rem;
+    }
+  }
+</style>

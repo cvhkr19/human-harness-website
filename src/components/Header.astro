@@ -1,6 +1,7 @@
 ---
 import Logo from './sketch/Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import StarCounter from './StarCounter.astro';
 import { site, isSet } from '../config/site';
 ---
 
@@ -28,6 +29,7 @@ import { site, isSet } from '../config/site';
           <li><a class="site-nav__cta" href="#download">Download</a></li>
         </ul>
       </nav>
+      <StarCounter />
       <ThemeToggle />
     </div>
   </div>
@@ -114,23 +116,45 @@ import { site, isSet } from '../config/site';
     background: var(--paper-light);
   }
 
-  @media (max-width: 779px) {
+  @media (max-width: 879px) {
     .site-nav__opt {
       display: none;
     }
   }
 
-  @media (max-width: 380px) {
-    .site-header__brand :global(.logo__text) {
-      font-size: 1.3rem;
+  /* Phones: closer together, so Download, the star and the theme toggle fit beside the name */
+  @media (max-width: 480px) {
+    .site-header__inner {
+      gap: 0.5rem;
+    }
+    .site-header__actions {
+      gap: 0.4rem;
+    }
+    .site-nav {
+      font-size: 1.1rem;
     }
     .site-nav__cta {
-      padding-inline: 0.7rem;
+      padding-inline: 0.55rem;
+    }
+    .site-header__brand :global(.logo__text) {
+      font-size: 1.35rem;
     }
   }
 
-  /* Smallest phones: the name wraps beside the theme toggle; keep the header its usual height */
-  @media (max-width: 347px) {
+  @media (max-width: 420px) {
+    .site-header__actions {
+      gap: 0.32rem;
+    }
+    .site-header__brand :global(.logo) {
+      gap: 0.35rem;
+    }
+    .site-header__brand :global(.logo__text) {
+      font-size: 1.15rem;
+    }
+  }
+
+  /* Smallest phones: the name wraps beside the buttons; keep the header its usual height */
+  @media (max-width: 359px) {
     .site-header__brand {
       display: flex;
       align-items: center;
