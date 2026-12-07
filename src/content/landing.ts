@@ -36,9 +36,9 @@ export const heroThoughts = {
  * Use '\n' to suggest a line break inside a cloud.
  */
 export const philosophy = {
-  main: 'Multitask\nfreely.',
+  main: 'A harness for\nyour multitasking\nmind.',
   supporting: [
-    'Offload context-switching\noverhead between tasks.',
+    'Offload the overhead of\nswitching between tasks.',
     'More room\nto think.',
   ],
   hint: {
