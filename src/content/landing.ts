@@ -10,7 +10,7 @@ export const hero = {
   /** Rendered one line per entry; the last line gets the marker highlight. */
   headline: ['Think freely.', 'Don’t lose your', 'train of thought.'],
   lead:
-    'Human Harness is an external working memory for a multitasking mind. Capture thoughts, move between different lines of work, and pick up where you left off without having to remember everything.',
+    'Think in different directions. Follow unexpected ideas. Leave things unfinished. Human Harness keeps track of the context so your mind doesn’t have to.',
   primaryCta: 'Download Human Harness',
   /** Used instead of primaryCta while no download URL is configured. */
   primaryCtaUnavailable: 'Download — coming soon',
