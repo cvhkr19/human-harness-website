@@ -98,12 +98,23 @@ export const site = {
   },
 
   /**
-   * "See Human Harness in action". Leave the list empty to show the placeholder.
+   * "See Human Harness in action": the walkthrough video, else screenshots, else a placeholder.
+   * To replace the video: put a web-sized MP4 (H.264, index at the front) and a poster image in
+   * `public/demo/` and update `video`. Set `file` to '' to go back to screenshots or the placeholder.
    * To add real screenshots: put the image files in `public/screenshots/` and list them here, e.g.
    *   { file: 'screenshots/capture.png', alt: 'What the picture shows', caption: 'Capture', width: 1600, height: 1000 }
-   * `width` and `height` are the image's pixel size (they stop the page jumping while it loads).
+   * `width` and `height` are the pixel size (they stop the page jumping while it loads).
    */
   demo: {
+    video: {
+      file: 'demo/human-harness-demo.mp4',
+      poster: 'demo/human-harness-demo-poster.jpg',
+      width: 1914,
+      height: 1194,
+      /** Read by screen readers; the video has no sound */
+      description:
+        'Silent walkthrough of Human Harness: capturing a thought, reading and resuming work, viewing contexts side by side, building a prompt, reviewing AI-proposed notes and searching notebooks.',
+    },
     screenshots: [] as DemoShot[],
   },
 

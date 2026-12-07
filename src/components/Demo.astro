@@ -1,13 +1,15 @@
 ---
 /**
- * "See Human Harness in action": reserved space for real screenshots and a walkthrough.
- * Shows a placeholder until images are listed in `site.demo.screenshots` (src/config/site.ts).
+ * "See Human Harness in action": the walkthrough video from `site.demo` (src/config/site.ts),
+ * falling back to screenshots, then to a placeholder.
  * Only real captures from the app belong here: no mock-ups or stock imagery.
  */
 import { demo } from '../content/landing';
-import { site } from '../config/site';
+import { site, isSet } from '../config/site';
 import { wobblyRect, withBase } from '../lib/sketch';
 
+const video = site.demo.video;
+const hasVideo = isSet(video.file);
 const shots = site.demo.screenshots;
 const frame = wobblyRect(1000, 560, 909, 4, 6);
 ---
@@ -20,16 +22,34 @@ const frame = wobblyRect(1000, 560, 909, 4, 6);
     </div>
 
     {
-      shots.length === 0 ? (
-        <div class="demo__stage">
+      hasVideo || shots.length === 0 ? (
+        <div class:list={['demo__stage', { 'demo__stage--video': hasVideo }]}>
           <svg class="demo__frame" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             <path class="demo__fill" d={frame} />
             <path class="demo__line rough" d={frame} />
           </svg>
-          <div class="demo__message">
-            <p class="demo__title">{demo.placeholder}</p>
-            <p class="demo__body">{demo.placeholderBody}</p>
-          </div>
+          {hasVideo ? (
+            <video
+              class="demo__video"
+              data-demo-video
+              muted
+              playsinline
+              controls
+              preload="metadata"
+              poster={withBase(video.poster)}
+              width={video.width}
+              height={video.height}
+              aria-label={video.description}
+            >
+              <source src={withBase(video.file)} type="video/mp4" />
+              <a href={withBase(video.file)}>Download the walkthrough video</a>
+            </video>
+          ) : (
+            <div class="demo__message">
+              <p class="demo__title">{demo.placeholder}</p>
+              <p class="demo__body">{demo.placeholderBody}</p>
+            </div>
+          )}
         </div>
       ) : (
         <ul class="demo__shots">
@@ -46,6 +66,63 @@ const frame = wobblyRect(1000, 560, 909, 4, 6);
     }
   </div>
 </section>
+
+<script>
+  /**
+   * Plays the walkthrough once while it is on screen. It pauses when scrolled away or the tab is
+   * hidden, resumes where it was, and stays paused if the visitor paused it. No autoplay for people
+   * who ask for reduced motion: they get the poster and the controls.
+   */
+  const video = document.querySelector<HTMLVideoElement>('[data-demo-video]');
+
+  if (video && 'IntersectionObserver' in window) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let inView = false;
+    let pausedByVisitor = false;
+    let pausingOurselves = false;
+
+    video.muted = true; // required for autoplay; some browsers ignore the attribute alone
+
+    // In fullscreen the page behind may reflow (rotating a phone), so leave playback to the visitor
+    const inFullscreen = () =>
+      document.fullscreenElement === video || (video as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean }).webkitDisplayingFullscreen === true;
+
+    const sync = () => {
+      if (inFullscreen() && !document.hidden) return;
+      if (inView && !document.hidden) {
+        if (video.paused && !video.ended && !pausedByVisitor && !reducedMotion.matches) {
+          video.play().catch(() => {
+            /* autoplay refused (e.g. low-power mode): the poster and controls remain */
+          });
+        }
+      } else if (!video.paused) {
+        pausingOurselves = true;
+        video.pause();
+      }
+    };
+
+    video.addEventListener('pause', () => {
+      // A pause while the video is on screen, that we didn't ask for, came from the controls
+      if (!pausingOurselves && inView && !document.hidden && !video.ended) pausedByVisitor = true;
+      pausingOurselves = false;
+    });
+    video.addEventListener('play', () => {
+      pausedByVisitor = false;
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        // Start once half is showing; stop when under a fifth is left (the gap avoids flicker)
+        if (entry.intersectionRatio >= 0.5) inView = true;
+        else if (entry.intersectionRatio < 0.2) inView = false;
+        sync();
+      },
+      { threshold: [0, 0.2, 0.5] },
+    ).observe(video);
+
+    document.addEventListener('visibilitychange', sync);
+  }
+</script>
 
 <style>
   /* The page's main proof: its own shaded sheet, a larger title and the full width.
@@ -85,6 +162,23 @@ const frame = wobblyRect(1000, 560, 909, 4, 6);
     border: 1.5px solid var(--smudge);
     border-radius: 3px 6px 4px 8px;
     transform: rotate(0.5deg);
+  }
+
+  /* With the video, the sheet takes the recording's shape and the sketched edge surrounds it */
+  .demo__stage--video {
+    aspect-ratio: auto;
+    min-height: 0;
+    padding: clamp(6px, 1vw, 12px);
+  }
+
+  .demo__video {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1914 / 1194;
+    border-radius: 4px 2px 5px 3px;
+    background: #242321; /* the recording's own background, so nothing flashes before it loads */
   }
 
   .demo__frame {
