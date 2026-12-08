@@ -293,6 +293,10 @@ export const download = {
   /** Used once some installers exist; {platforms} is replaced by the ones still missing */
   partialNote: '{platforms} installers aren’t published yet — check back soon.',
   allReleases: 'All releases & release notes',
+  /** Jotted under a platform's card while its installer is offered. Remove once it is code-signed. */
+  notes: {
+    windows: 'Windows may show a security notice because Human Harness hasn’t been code-signed yet.',
+  } as Partial<Record<'windows' | 'macos' | 'linux', string>>,
 };
 
 export const feedback = {

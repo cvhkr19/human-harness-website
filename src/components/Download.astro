@@ -1,5 +1,6 @@
 ---
 import Icon from './sketch/Icon.astro';
+import Arrow from './sketch/Arrow.astro';
 import { site, isSet } from '../config/site';
 import { download } from '../content/landing';
 import { wobblyRect, withBase } from '../lib/sketch';
@@ -49,6 +50,8 @@ const isLocal = (url: string) => !/^https?:\/\//.test(url);
             </span>
           </>
         );
+        // Sits under the card, outside the link, so reading it never starts the download
+        const note = isSet(p.url) ? download.notes[p.id] : undefined;
         return (
           <li class="platforms__item">
             {isSet(p.url) ? (
@@ -57,6 +60,7 @@ const isLocal = (url: string) => !/^https?:\/\//.test(url);
                 href={isLocal(p.url) ? withBase(p.url) : p.url}
                 download={isLocal(p.url) ? p.url.split('/').pop() : undefined}
                 rel="noopener"
+                aria-describedby={note ? `note-${p.id}` : undefined}
               >
                 {body}
               </a>
@@ -64,6 +68,12 @@ const isLocal = (url: string) => !/^https?:\/\//.test(url);
               <div class="platform platform--unavailable">
                 {body}
               </div>
+            )}
+            {note && (
+              <p class="platform__note hand" id={`note-${p.id}`}>
+                <Arrow class="platform__note-arrow" d="M88 84 C48 90 22 62 30 16" head={[30, 16, -80]} />
+                <span>{note}</span>
+              </p>
             )}
           </li>
         );
@@ -197,6 +207,33 @@ const isLocal = (url: string) => !/^https?:\/\//.test(url);
     background: transparent;
     color: var(--graphite);
     border: 1.5px dashed var(--pencil);
+  }
+
+  /* A pencil jotting pointing back up at its card: no box, no colour */
+  .platform__note {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0.9rem 0 0;
+    padding-inline: 0.4rem;
+    font-size: 1.12rem;
+    line-height: 1.2;
+    color: var(--graphite);
+  }
+
+  .platform__note :global(.platform__note-arrow) {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.2rem;
+    color: var(--pencil);
+  }
+
+  .platform__note span {
+    max-width: 12.5rem;
+    text-align: left;
+    text-wrap: balance;
   }
 
   .download__note {
