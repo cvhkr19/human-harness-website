@@ -67,9 +67,9 @@ export const site = {
     /** GitHub Releases page, e.g. 'https://github.com/<owner>/<repo>/releases'. */
     releasesPageUrl: '',
     platforms: [
-      { id: 'windows', label: 'Windows', format: '', url: 'downloads/human-harness-windows-x64.zip' },
-      { id: 'macos', label: 'macOS', format: '', url: '' },
-      { id: 'linux', label: 'Linux', format: '', url: '' },
+      { id: 'windows', label: 'Windows', format: '64-bit (x64)', url: 'downloads/human-harness-windows-x64.zip' },
+      { id: 'macos', label: 'macOS', format: 'Apple Silicon only', url: 'downloads/human-harness-macos-aarch64-apple-darwin.zip' },
+      { id: 'linux', label: 'Linux', format: 'AppImage, .deb or .rpm', url: 'downloads/human-harness-linux-x86_64.zip' },
     ] satisfies PlatformDownload[],
   },
 
