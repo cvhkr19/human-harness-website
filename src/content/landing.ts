@@ -11,7 +11,7 @@ export const hero = {
   headline: ['Think freely.', 'Don’t lose your', 'train of thought.'],
   lead:
     'Think in different directions. Follow unexpected ideas. Leave things unfinished. Human Harness keeps track of the context so your mind doesn’t have to.',
-  primaryCta: 'Download Human Harness',
+  primaryCta: 'Download',
   /** Used instead of primaryCta while no download URL is configured. */
   primaryCtaUnavailable: 'Download — coming soon',
   secondaryCta: 'Share feedback',
@@ -290,6 +290,8 @@ export const download = {
   lead: 'A desktop app for Windows, macOS and Linux.',
   unavailable: 'Not available yet',
   unavailableNote: 'Installers aren’t published yet — check back soon.',
+  /** Used once some installers exist; {platforms} is replaced by the ones still missing */
+  partialNote: '{platforms} installers aren’t published yet — check back soon.',
   allReleases: 'All releases & release notes',
 };
 

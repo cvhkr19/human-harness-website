@@ -27,7 +27,8 @@ export interface PlatformDownload {
   /** Optional hint shown under the platform name, e.g. "Installer (.exe)". Leave '' until the real format is known. */
   format: string;
   /**
-   * Direct download URL. Later this will be a GitHub Release asset, e.g.
+   * Direct download: a file path inside `public/` (e.g. 'downloads/app.zip'), or a full URL
+   * such as a GitHub Release asset, e.g.
    * https://github.com/<owner>/<repo>/releases/download/v0.1.0/HumanHarness-Setup-0.1.0.exe
    * or the "always latest" form:
    * https://github.com/<owner>/<repo>/releases/latest/download/<asset-file-name>
@@ -66,7 +67,7 @@ export const site = {
     /** GitHub Releases page, e.g. 'https://github.com/<owner>/<repo>/releases'. */
     releasesPageUrl: '',
     platforms: [
-      { id: 'windows', label: 'Windows', format: '', url: '' },
+      { id: 'windows', label: 'Windows', format: '', url: 'downloads/human-harness-windows-x64.zip' },
       { id: 'macos', label: 'macOS', format: '', url: '' },
       { id: 'linux', label: 'Linux', format: '', url: '' },
     ] satisfies PlatformDownload[],

@@ -30,7 +30,7 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
       <p class="hero__lead">{hero.lead}</p>
 
       <div class="hero__ctas">
-        <a class="btn btn--primary" href="#download">
+        <a class="btn btn--primary hero__download" href="#download">
           <Icon name="download" size={22} rough={false} />
           {downloadsReady ? hero.primaryCta : hero.primaryCtaUnavailable}
         </a>
@@ -180,6 +180,11 @@ const downloadsReady = site.downloads.platforms.some((p) => isSet(p.url));
     justify-content: center;
     gap: 1rem 1.25rem;
     margin-top: 2.1rem;
+  }
+
+  /* The short label keeps the width the button had with its longer one */
+  .hero__download {
+    min-width: 12.95em;
   }
 
 

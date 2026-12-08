@@ -2,10 +2,17 @@
 import Icon from './sketch/Icon.astro';
 import { site, isSet } from '../config/site';
 import { download } from '../content/landing';
-import { wobblyRect } from '../lib/sketch';
+import { wobblyRect, withBase } from '../lib/sketch';
 
 const { platforms, releasesPageUrl, version } = site.downloads;
-const anyMissing = platforms.some((p) => !isSet(p.url));
+const missing = platforms.filter((p) => !isSet(p.url));
+// Name the platforms still to come once at least one installer is available
+const missingNote =
+  missing.length === platforms.length
+    ? download.unavailableNote
+    : download.partialNote.replace('{platforms}', missing.map((p) => p.label).join(' and '));
+/** A file in `public/` needs the site's base path, and is saved rather than opened */
+const isLocal = (url: string) => !/^https?:\/\//.test(url);
 ---
 
 <section class="section download" id="download" aria-labelledby="download-title">
@@ -45,7 +52,12 @@ const anyMissing = platforms.some((p) => !isSet(p.url));
         return (
           <li class="platforms__item">
             {isSet(p.url) ? (
-              <a class="platform" href={p.url} rel="noopener">
+              <a
+                class="platform"
+                href={isLocal(p.url) ? withBase(p.url) : p.url}
+                download={isLocal(p.url) ? p.url.split('/').pop() : undefined}
+                rel="noopener"
+              >
                 {body}
               </a>
             ) : (
@@ -58,7 +70,7 @@ const anyMissing = platforms.some((p) => !isSet(p.url));
       })}
     </ul>
 
-    {anyMissing && <p class="download__note hand">{download.unavailableNote}</p>}
+    {missing.length > 0 && <p class="download__note hand">{missingNote}</p>}
 
     {
       isSet(releasesPageUrl) && (
